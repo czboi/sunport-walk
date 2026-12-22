@@ -22,7 +22,7 @@ button{-webkit-tap-highlight-color:transparent}
 <div class="story-card" id="endingCard" role="dialog" aria-label="散歩の終わり"><div class="story-card-inner"><small>瀬戸内の夕暮れ</small><div class="card-divider"></div><p>まりには、今日の夕陽が<br>どんな色に見えただろう。</p><div class="card-credit">まりのサンポート散歩<br>制作・プログラム：czboi</div><button id="continueWalk">散歩をつづける</button><button class="secondary" id="titleBack">タイトルへ</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><p class="explore-tip">💬 話しかけられる人もいるよ。近づいて話してみよう。</p><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound" aria-pressed="false">波音 OFF</button><button id="music" aria-pressed="true">BGM ON</button><button id="photo">写真を撮る</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.40</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.41</div>
 <div id="photoModal" class="photo-modal" role="dialog" aria-label="旅の写真"><div class="photo-card"><img id="photoImg" alt="旅の写真"><p>写真を長押しして保存できます。</p><div class="photo-actions"><a id="photoSave" download="sunport-postcard.png">保存</a><button id="photoBack">散歩に戻る</button></div></div></div>
 <script>
 (()=>{
@@ -51,7 +51,7 @@ const palette={x:590,y:1450,rx:146,ry:116};
 const buildings=[
  {x:310,y:2580,w:300,h:135,ht:90,type:'station',name:'JR高松駅',roof:'#7f8f95',wall:'#acc1c7',trim:'#4b6c7d'},
  {x:320,y:2385,w:290,h:100,ht:94,type:'orne',name:'TAKAMATSU ORNE',roof:'#6a7c84',wall:'#b3c4c9',trim:'#58737e'},
- {x:1240,y:2510,w:320,h:148,ht:116,type:'chikusei',name:'ちくせい',roof:'#94908a',wall:'#c4bcb0',trim:'#6a6865'},
+ {x:950,y:2510,w:320,h:148,ht:116,type:'chikusei',name:'ちくせい',roof:'#94908a',wall:'#c4bcb0',trim:'#6a6865'},
  {x:455,y:2150,w:180,h:108,ht:260,type:'symbol',name:'高松シンボルタワー',roof:'#879292',wall:'#b1a495',trim:'#7d8d91'},
  {x:1050,y:2260,w:180,h:128,ht:190,type:'hotel',name:'JRホテルクレメント高松',roof:'#a9c2c4',wall:'#dfded1',trim:'#99acb2'},
  {x:1090,y:1980,w:150,h:115,ht:100,type:'terminal',name:'高松港旅客ターミナル',roof:'#e1dfd3',wall:'#d5dcd5',trim:'#6d96a3'},
@@ -88,8 +88,8 @@ const npcs=[
  },
  {
   "id": "vendor",
-  "x": 780,
-  "y": 2550,
+  "x": 905,
+  "y": 2580,
   "name": "竹清のおっちゃん",
   "lines": [
    "この前な、わざわざ大阪から来たお客さんがおってな。",
