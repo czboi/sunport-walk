@@ -1,15 +1,17 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17283e"><title>サンポート散歩</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,'Hiragino Kaku Gothic ProN',Meiryo,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101c2d;color:#f9ecdd;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}header{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:clamp(17px,3vw,23px);letter-spacing:.035em}header small{display:block;color:#b8c9d5;font-size:11px;margin-top:3px}.chip{background:#294356;padding:9px 12px;border:1px solid #50677a;border-radius:14px;font-size:12px;white-space:nowrap}.frame{position:relative;width:min(960px,100%);border:4px solid #476176;border-radius:13px;overflow:hidden;box-shadow:0 20px 65px #020a1599;background:#102235}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.tip{width:min(960px,100%);font-size:12px;color:#b7ccd6;line-height:1.7}.tips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tips kbd{background:#253d52;border:1px solid #557088;border-bottom-width:3px;border-radius:5px;padding:2px 5px;color:#f5e8cf}button{color:#fff4db;background:#294b5e;border:1px solid #7193a4;border-radius:12px;padding:10px;cursor:pointer;font-weight:bold}button:active{background:#557e8a}.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.hud span{background:#0b2135d9;border:1px solid #a3b7b4aa;padding:7px 10px;font-size:12px;border-radius:9px}.dialogue{position:absolute;left:3%;right:3%;bottom:3%;background:#132b44f2;border:3px solid #e0b89f;border-radius:10px;padding:13px 17px;box-shadow:0 8px 30px #0009;display:none;line-height:1.65;min-height:125px}.dialogue.show{display:block}.speaker{color:#ffcf93;font-weight:800;margin-bottom:4px}.dialogue p{margin:0 0 7px;font-size:clamp(13px,2.3vw,17px)}.dlgBottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a9c0cd}.dlgBottom button{padding:6px 13px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(960px,100%)}.dpad{display:grid;grid-template-columns:repeat(3,53px);grid-template-rows:repeat(2,43px);gap:4px;touch-action:none}.dpad button{padding:5px;font-size:20px;user-select:none;touch-action:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.interact{min-width:115px;min-height:74px;background:#935d59;border-color:#f1bea7}.actions{display:flex;flex-direction:column;gap:6px;align-items:end}.small{font-size:11px;color:#a9becc;text-align:right}.toolbar{display:flex;gap:6px}.toolbar button{font-size:11px;padding:7px 9px}.credits{font-size:11px;color:#8aa2b5;text-align:center} @media(min-width:800px) and (pointer:fine){.controls{display:none}} @media(max-width:480px){body{padding:6px;gap:5px}.frame{border-width:2px}header{padding:4px}.hud{left:5px;top:5px}.hud span{font-size:10px;padding:4px 6px}.dialogue{bottom:2%;min-height:110px;padding:8px 10px}.dialogue p{font-size:12px}.tips{font-size:10px}.credits{font-size:9px}}
+:root{color-scheme:dark;font-family:system-ui,-apple-system,'Hiragino Kaku Gothic ProN',Meiryo,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101c2d;color:#f9ecdd;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}header{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:clamp(17px,3vw,23px);letter-spacing:.035em}header small{display:block;color:#b8c9d5;font-size:11px;margin-top:3px}.chip{background:#294356;padding:9px 12px;border:1px solid #50677a;border-radius:14px;font-size:12px;white-space:nowrap}.frame{position:relative;width:min(960px,100%);border:4px solid #476176;border-radius:13px;overflow:hidden;box-shadow:0 20px 65px #020a1599;background:#102235}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.tip{width:min(960px,100%);font-size:12px;color:#b7ccd6;line-height:1.7}.tips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tips kbd{background:#253d52;border:1px solid #557088;border-bottom-width:3px;border-radius:5px;padding:2px 5px;color:#f5e8cf}button{color:#fff4db;background:#294b5e;border:1px solid #7193a4;border-radius:12px;padding:10px;cursor:pointer;font-weight:bold}button:active{background:#557e8a}.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.hud span{background:#0b2135d9;border:1px solid #a3b7b4aa;padding:7px 10px;font-size:12px;border-radius:9px}.dialogue{position:absolute;left:3%;right:3%;bottom:3%;background:#132b44f2;border:3px solid #e0b89f;border-radius:10px;padding:13px 17px;box-shadow:0 8px 30px #0009;display:none;line-height:1.65;min-height:125px}.dialogue.show{display:block}.speaker{color:#ffcf93;font-weight:800;margin-bottom:4px}.dialogue p{white-space:pre-line;margin:0 0 7px;font-size:clamp(13px,2.3vw,17px)}.dlgBottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a9c0cd}.dlgBottom button{padding:6px 13px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(960px,100%)}.dpad{display:grid;grid-template-columns:repeat(3,53px);grid-template-rows:repeat(2,43px);gap:4px;touch-action:none}.dpad button{padding:5px;font-size:20px;user-select:none;touch-action:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.interact{min-width:115px;min-height:74px;background:#935d59;border-color:#f1bea7}.actions{display:flex;flex-direction:column;gap:6px;align-items:end}.small{font-size:11px;color:#a9becc;text-align:right}.toolbar{display:flex;gap:6px}.toolbar button{font-size:11px;padding:7px 9px}.credits{font-size:11px;color:#8aa2b5;text-align:center} @media(min-width:800px) and (pointer:fine){.controls{display:none}} @media(max-width:480px){body{padding:6px;gap:5px}.frame{border-width:2px}header{padding:4px}.hud{left:5px;top:5px}.hud span{font-size:10px;padding:4px 6px}.dialogue{bottom:2%;min-height:110px;padding:8px 10px}.dialogue p{font-size:12px}.tips{font-size:10px}.credits{font-size:9px}}
 @media (max-width:650px) and (orientation:portrait){body{justify-content:flex-start;padding-top:8px}.frame{width:min(100%,480px)}.tip .tips>span:first-child{display:none}.dialogue p{font-size:15px}.dialogue{min-height:125px}.controls{max-width:480px;flex:none}.hud span{font-size:11px}.credits{font-size:10px}}
 .view-trigger{display:none;position:absolute;right:12px;bottom:12px;padding:10px 14px;background:#785f55;border-color:#d7c3aa;z-index:2}.view-trigger.show{display:block}.scene-panel{display:none;position:absolute;left:0;right:0;bottom:0;padding:20px 14px 12px;background:linear-gradient(transparent,#101b2cbb);align-items:flex-end;justify-content:space-between;gap:12px;z-index:3}.scene-panel.show{display:flex}#sceneTitle{font-size:clamp(15px,2.5vw,23px);font-weight:600;color:#fff0d5;letter-spacing:.05em;text-shadow:0 2px 5px #152333}#sceneBack{background:#283f51d9;border-color:#e4cbb7;font-size:12px;white-space:nowrap}.cinematic .hud,.cinematic .dialogue,.cinematic .view-trigger{display:none}
+.photo-modal{display:none;position:fixed;inset:0;background:#101c2dec;z-index:20;align-items:center;justify-content:center;padding:14px}.photo-modal.show{display:flex}.photo-card{max-width:680px;width:100%;background:#243b4c;padding:12px;border:1px solid #8fa5af;border-radius:12px;text-align:center}.photo-card img{width:100%;max-height:64dvh;object-fit:contain;image-rendering:pixelated}.photo-card p{font-size:12px;color:#e7d0bf}.photo-actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}.photo-actions a{display:inline-block;background:#496474;padding:10px;border-radius:10px;color:#fff3d7;text-decoration:none;font-size:14px}
 </style></head><body>
 <header><div><b>🌊 サンポート散歩</b><small>瀬戸内の夕暮れを、ゆっくり歩こう。</small></div><div class="chip" id="clock">17:10 · SUNSET</div></header>
-<div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
+<div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
-<div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.26</div>
+<div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button><button id="photo">写真を撮る</button></span></div></div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.27</div>
+<div id="photoModal" class="photo-modal" role="dialog" aria-label="旅の写真"><div class="photo-card"><img id="photoImg" alt="旅の写真"><p>写真を長押しして保存できます。</p><div class="photo-actions"><a id="photoSave" download="sunport-postcard.png">保存</a><button id="photoBack">散歩に戻る</button></div></div></div>
 <script>
 (()=>{
 'use strict';
@@ -20,6 +22,7 @@ const spawn={x:855,y:2640},player={...spawn,face:'up',step:0};
 let keys={},held={},route=[],time=0,last=0,visited=new Set(),active=null,dialogIndex=0,finished=false,sound=false,audio=null;
 let camera={x:WEST,y:0,w:960,h:576,zoom:1};
 let scene=null,sceneTime=0,sceneLatch=null;
+let seated=null,petting=null,photoOpen=false;const talkCounts=new Map();
 const viewpoints=[{id:'plaza',x:572,y:1450,r:60,title:'せとシーパレット'},{id:'lighthouse',x:855,y:393,r:64,title:'赤灯台・せとしるべ'}];
 // North-up compressed reconstruction: anchors reference geographic locations.
 // Coordinates are approximate; path widths are widened for playability.
@@ -53,10 +56,96 @@ const benches=[{x:660,y:1485},{x:678,y:1405}];
 const lamps=[{x:720,y:1510},{x:675,y:1365},{x:765,y:1260},{x:776,y:1105},{x:934,y:1105}];
 for(let i=1;i<=5;i++){let y=pierA.y+(pierB.y-pierA.y)*i/6;lamps.push({x:pierA.x-pierR+12,y},{x:pierA.x+pierR-12,y})}
 const npcs=[
- {id:'dog',x:690,y:1710,name:'海辺の犬',lines:['わん！　……くんくん。','しっぽを振りながら、海の方を見ている。','わん。またね。']},
- {id:'vendor',x:1510,y:2695,name:'うどん屋さん',lines:['いらっしゃい！ お散歩の途中かな？','うどんは、あったかいのも冷たいのもおいしいよ。','おいしいものって、だれかに話したくなるよね。']},
- {id:'bench',x:665,y:1525,name:'海を見ている人',lines:['今日の夕焼け、きれいだね。','同じ景色でも、見る人によって思い出が違うんだって。','しばらく座って、波の音を聞いていこう。']},
- {id:'light',x:855,y:393,name:'赤い灯台・せとしるべ',lines:['赤い灯台のところまで来た。','夕日が海に落ちて、風が少しだけ冷たくなった。','ここまで歩いてきた道も、ちゃんと今日の思い出だ。','またいつか、ここへ来よう。']}
+ {
+  "id": "dog",
+  "x": 690,
+  "y": 1710,
+  "name": "海辺の犬",
+  "action": "pet",
+  "lines": [
+   "わん！　……くんくん。",
+   "（そっと頭をなでると、しっぽをぶんぶん振った。）",
+   "わん！"
+  ],
+  "again": [
+   "（すっかり仲良くなったみたいだ。）"
+  ]
+ },
+ {
+  "id": "vendor",
+  "x": 1510,
+  "y": 2695,
+  "name": "竹清のおっちゃん",
+  "lines": [
+   "いらっしゃい！ ……あ、今日は月曜日やけん、店は休みやで。",
+   "せっかく来てくれたのになあ。",
+   "また来まい！"
+  ],
+  "again": [
+   "月曜日以外に、また食べに来てな。"
+  ]
+ },
+ {
+  "id": "sweets",
+  "x": 650,
+  "y": 2495,
+  "name": "和菓子屋の店員",
+  "lines": [
+   "この間、香川のお菓子を選びに来た旅行客がいてね。",
+   "片思いしている人が香川出身で、故郷のお菓子を贈りたいんですって。",
+   "懐かしい味で、少しでもほっとしてもらえたらいいな、って。",
+   "木守や和三盆を一緒に選んだの。喜んでもらえたかなあ。"
+  ],
+  "again": [
+   "懐かしい味って、不思議よね。ひと口で、昔の景色が浮かぶことがあるの。"
+  ]
+ },
+ {
+  "id": "poet",
+  "x": 832,
+  "y": 1535,
+  "name": "詩を書いている人",
+  "lines": [
+   "……『かたち』。",
+   "あの深紅の灯台でありたい\n君がどこへ向かおうとも\n行き先を問いはせず",
+   "夜が訪れたとき\n君のためにひとつの灯りをともしたい",
+   "……って、えっ！？　いつからそこにいたの！？",
+   "こ、これは好きな人に書いてる詩なんだから！　勝手に聞かないでよ！",
+   "……もう。向こうの夕陽でも見てきなよ。"
+  ],
+  "again": [
+   "まだ書いてる途中だから！",
+   "……できあがったら、その人に読んでもらうんだ。"
+  ]
+ },
+ {
+  "id": "bench",
+  "x": 665,
+  "y": 1525,
+  "name": "海を見ている人",
+  "lines": [
+   "この間もここで、ずっと海を眺めていた旅の人がいたよ。",
+   "海の向こうから、何かを探しに来たような顔をしていたな。",
+   "今日は風が気持ちいいね。少し座っていくといい。"
+  ],
+  "again": [
+   "海は、いつ見ても少しずつ違うね。"
+  ]
+ },
+ {
+  "id": "light",
+  "x": 855,
+  "y": 393,
+  "name": "赤い灯台・せとしるべ",
+  "lines": [
+   "赤い灯台のところまで来た。",
+   "いつか見たこの景色を、もう一度、誰かに見せたくなった。",
+   "ここまで歩いてきた道も、ちゃんと今日の思い出だ。"
+  ],
+  "again": [
+   "もう少し、海を眺めていこう。"
+  ]
+ }
 ];
 const solids=[...buildings.map(b=>({x:b.x,y:b.y,w:b.w,h:b.h})),...trees.map(t=>({x:t.x-10,y:t.y-9,w:20,h:22})),...benches.map(b=>({x:b.x-22,y:b.y-6,w:44,h:15}))];
 function inside(x,y,r,p=0){return x>=r.x+p&&x<=r.x+r.w-p&&y>=r.y+p&&y<=r.y+r.h-p}
@@ -1085,7 +1174,7 @@ function mariSprite(face='down',step=0,outfit='city'){
  }
  ctx.restore();
 }
-function player3(){mariSprite(player.face,player.step,'trail')}
+function player3(){if(seated||petting){ctx.save();ctx.scale(1,seated ? .72 : .77);mariSprite(player.face,0,'trail');ctx.restore();}else mariSprite(player.face,player.step,'trail')}
 
  // Ambient visitors do not count toward the story or block the player's path.
  // Coordinates are world-space, routes are deliberately on open walkable ground.
@@ -1108,9 +1197,11 @@ function player3(){mariSprite(player.face,player.step,'trail')}
   {kind:'fish',path:[[928,730]],coat:'#9b846d',hair:'#5c5556',side:1},
   {kind:'fish',path:[[783,510]],coat:'#808d79',hair:'#99918a',side:-1},
   {kind:'bike',path:[[806,1090],[806,450]],speed:77,offset:7,coat:'#b18777',hair:'#514d55'},
-  {kind:'bike',path:[[904,450],[904,1090]],speed:70,offset:2,coat:'#79939d',hair:'#5f555c'}
+  {kind:'bike',path:[[904,450],[904,1090]],speed:70,offset:2,coat:'#79939d',hair:'#5f555c'},
+  {kind:'walk',path:[[1000,2580],[1000,2400],[905,2250],[905,1970]],speed:82,offset:5,coat:'#a98b79',hair:'#4c474d',role:'runner'}
  ];
  function ambientAt(a,t){
+  if(active?.actor===a&&active.pose)return active.pose;
   if(a.path.length===1)return{x:a.path[0][0],y:a.path[0][1],face:'up',moving:false,phase:t};
   let lengths=a.path.slice(1).map((p,i)=>Math.hypot(p[0]-a.path[i][0],p[1]-a.path[i][1])),len=lengths.reduce((n,v)=>n+v,0),travel=len/a.speed,pause=a.kind==='bike'?2:4,period=2*(travel+pause),u=(t+a.offset)%period,reverse=u>=travel+pause,local=reverse?u-travel-pause:u,stop=local>=travel,d=clamp(local/travel,0,1)*len;
   if(reverse)d=len-d;let i=0;while(i<lengths.length-1&&d>lengths[i])d-=lengths[i++];let p=a.path[i],q=a.path[i+1],f=d/lengths[i],dx=(q[0]-p[0])*(reverse?-1:1),dy=(q[1]-p[1])*(reverse?-1:1);
@@ -1138,7 +1229,7 @@ function player3(){mariSprite(player.face,player.step,'trail')}
   {h:1.02,w:.96,hairStyle:'helmet',garment:'jacket',accessory:'backpack',pants:'#525765',skin:'#e3b799'},
   {h:1.09,w:.88,hairStyle:'helmet',garment:'jacket',accessory:'',pants:'#4f5c69',skin:'#d7ad91'}
  ];
- ambient.forEach((a,i)=>Object.assign(a,characterLooks[i]));
+ ambient.forEach((a,i)=>Object.assign(a,characterLooks[i]||{h:1.04,w:.91,hairStyle:'cap',garment:'jacket',accessory:'',pants:'#495662',skin:'#e0b499'}));
  const characterCache=new WeakMap();
  function actorColor(a){
   if(!a.colors)a.colors={shadow:mix(a.coat,'#414952',.32),light:mix(a.coat,'#eee1ca',.35),hairLight:mix(a.hair,'#bda899',.27),skinShadow:mix(a.skin||'#e2b89b','#9f766b',.35)};
@@ -1208,6 +1299,7 @@ const dogGroups=[
  {kind:'walk',path:[[985,1690],[990,1560],[960,1420]],speed:23,offset:12,coat:'#75978f',hair:'#665a55',skin:'#d4a78f',pants:'#555c67',h:1.09,w:1.02,hairStyle:'cap',garment:'jacket',accessory:'',dog:'cream',axis:'y'}
 ];
 function dogAt(a,p){
+ if(active?.actor===a&&active.dogPose)return active.dogPose;
  // The dog trots beside the owner and sniffs at a safe distance even while stopped.
  let along=Math.sin(time*1.5+a.offset)*7+(p.moving?Math.sin(p.phase*.6)*4:0);
  let x=p.x+(a.axis==='x'?29+along:26),y=p.y+(a.axis==='x'?-12:along);
@@ -1238,7 +1330,7 @@ function ambientActor(a,p){
   if(a.kind==='fish'){
    // Three anglers have different hats, body proportions and fishing equipment.
    let side=a.side,tipY=-48+Math.sin(time*.9+p.x)*2,tipX=side*43;
-   ambientHuman(a,p);linePx(side*9,-19,tipX,tipY,'#615a60',1.4);linePx(tipX,tipY,side*57,11,'#dfd6c8a0',.8);
+   ambientHuman(a,p);linePx(side*9,-19,tipX,tipY,'#615a60',1.4);linePx(tipX,tipY,side*57,11,'#dfd6c8a0',.8);if(active?.actor===a&&active.caught){let fy=-13+Math.sin(time*5)*2;linePx(tipX,tipY,side*30,fy,'#e2d8c9',.8);rect(side*30-3,fy,7,4,'#9fc3bf');rect(side*30-5,fy-1,2,6,'#7d9f9e');rect(side*30+2,fy+1,1,1,'#4c626a')}
    let bx=-side*15;rect(bx-5,-6,10,9,a.h<.85?'#b8c3bd':'#839e9c');rect(bx-6,-7,12,2,'#d5d9cd');linePx(bx-3,-7,bx-3,-11,'#717d81');linePx(bx-3,-11,bx+3,-11,'#717d81');linePx(bx+3,-11,bx+3,-7,'#717d81');return;
   }
   if(a.kind==='bike'){
@@ -1255,6 +1347,8 @@ function ambientActor(a,p){
   ambientHuman(a,p);
  }
  const storyLooks={
+  poet:{kind:'wait',h:1.13,w:.98,coat:'#786578',hair:'#50414a',skin:'#dfb496',pants:'#46515e',hairStyle:'part',garment:'coat',accessory:''},
+  sweets:{kind:'wait',h:1.04,w:.99,coat:'#c8a7a1',hair:'#66535b',skin:'#e6b99b',pants:'#6b5866',hairStyle:'bob',garment:'longcoat',accessory:''},
   vendor:{kind:'wait',h:1.02,w:1.12,coat:'#e2d4bd',hair:'#504749',skin:'#dcaf93',pants:'#555c65',hairStyle:'cap',garment:'jacket',accessory:'vest'},
   bench:{kind:'wait',h:.94,w:.94,coat:'#6d8fa6',hair:'#ae9c92',skin:'#d9b399',pants:'#62606c',hairStyle:'knit',garment:'longcoat',accessory:'scarf'}
  };
@@ -1273,7 +1367,7 @@ function ambientActor(a,p){
    rect(-8,-18,16,6,'#efd0a0');rect(-5,-15,10,5,'#f5e1bc');rect(-6,-20,2,2,'#51464b');rect(4,-20,2,2,'#51464b');rect(-2,-15,4,2,'#4b4147');rect(-1,-12,2,1,'#986d62');
    rect(-7,-10,14,2,'#ad6770');rect(0,-8,2,3,'#e3bd80');return;
   }
-  const a=storyLooks[n.id];if(a){ambientHuman(a,{face:'down',moving:false,phase:0});if(n.id==='vendor'){rect(-6,-24,12,14,'#6e8290');rect(-5,-22,10,2,'#d6d9cc');rect(-3,-16,6,3,'#526e80')}}
+  const a=storyLooks[n.id];if(a){ambientHuman(a,{face:'down',moving:false,phase:0});if(n.id==='poet'){const shy=active?.id==='poet'&&dialogIndex>=3;if(shy){rect(-8,-38,4,2,'#dc8f88');rect(5,-38,4,2,'#dc8f88')}else{rect(-2,-26,13,10,'#77636d');rect(-1,-27,12,9,'#e7d5bb');rect(5,-27,1,8,'#ad8a83');rect(0,-24,4,1,'#baaaa1');rect(7,-23,3,1,'#baaaa1');linePx(11,-28,7,-22+Math.sin(time*5),'#63505d',1.3)}}if(n.id==='sweets'){rect(-8,-27,16,17,'#eee0cb');rect(-5,-24,10,2,'#bc8c84');rect(-4,-16,8,6,'#d0b6a6');rect(9,-13,9,10,'#b88283');rect(10,-12,7,2,'#e5c5b4')}if(n.id==='vendor'){rect(-6,-24,12,14,'#6e8290');rect(-5,-22,10,2,'#d6d9cc');rect(-3,-16,6,3,'#526e80')}}
  }
  function ferrySprite(x,y,w,dir,clock){
   const h=w*.21,bob=Math.sin(clock*.65+x*.02)*.9;y+=bob;
@@ -1353,7 +1447,9 @@ function perspectiveDraw(){
  }}
  items.push({y:player.y,draw:()=>billboard(player.x,player.y,()=>player3(),.84)});
  items.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
- const near=closest();if(near&&!active)uprightText('!',near.x,near.y,60+surfaceZ(near.x,near.y),19,'#ffe3b1');
+ const near=closest();if(near&&!active&&!seated)uprightText(near.action==='sit'?'✦':'!',near.x,near.y,60+surfaceZ(near.x,near.y),19,'#ffe3b1');
+ const poet=npcs.find(n=>n.id==='poet');if(!active&&!visited.has('poet')&&objectVisible(poet.x,poet.y,0,100)&&Math.hypot(player.x-poet.x,player.y-poet.y)<410)uprightText('……ぶつぶつ',poet.x,poet.y,80+surfaceZ(poet.x,poet.y),16,'#ffe4bc');
+ if(petting){let h=28+Math.sin(time*3)*5;uprightText('♥',petting.x,petting.y,h+surfaceZ(petting.x,petting.y),20,'#f2a8a8');}
  const spot=nearView();if(spot&&!active)uprightText('✦',spot.x,spot.y,12+surfaceZ(spot.x,spot.y),18,'#fff1c7');
  if(route.length){let p=route.at(-1);floorEllipse(p.x,p.y,9,5,'#f7e2baaa',1+surfaceZ(p.x,p.y))}
  rect(0,0,C.width,C.height,'rgba(235,166,144,.055)');if(time>90)rect(0,0,C.width,C.height,'rgba(64,46,86,'+Math.min(.18,(time-90)/1100)+')');
@@ -1361,21 +1457,45 @@ function perspectiveDraw(){
 
 function draw(){if(scene){drawScene(scene);return;}perspectiveDraw();}
 function nearView(){return viewpoints.find(v=>Math.hypot(player.x-v.x,player.y-v.y)<v.r)||null;}
-function openView(v){if(active||scene)return;scene=v;sceneTime=0;sceneLatch=v.id;route=[];keys={};held={};el('sceneTitle').textContent=v.title;el('scenePanel').classList.add('show');el('viewTrigger').classList.remove('show');el('frame').classList.add('cinematic');if(v.id==='lighthouse'){visited.add('light');finished=true;el('progress').textContent='✦ 出会い '+visited.size+' / 4'}}
+function openView(v){if(active||scene)return;scene=v;sceneTime=0;sceneLatch=v.id;route=[];keys={};held={};el('sceneTitle').textContent=v.title;el('scenePanel').classList.add('show');el('viewTrigger').classList.remove('show');el('frame').classList.add('cinematic');if(v.id==='lighthouse'){visited.add('light');finished=true;el('progress').textContent='✦ 出会い '+visited.size}}
 function closeView(){if(!scene)return;scene=null;el('scenePanel').classList.remove('show');el('frame').classList.remove('cinematic');keys={};held={};route=[];follow();}
 function updateView(){const v=nearView();if(!v){sceneLatch=null;el('viewTrigger').classList.remove('show');return;}if(active){el('viewTrigger').classList.remove('show');return;}el('viewTrigger').textContent=v.id==='plaza'?'夕陽を眺める':'灯台を眺める';el('viewTrigger').classList.add('show');if(sceneLatch!==v.id)openView(v)}
-function closest(){let n=null,d=82;for(const obj of npcs){let q=Math.hypot(player.x-obj.x,player.y-obj.y);if(q<d){d=q;n=obj}}return n}
+function nearActors(){
+ const out=npcs.slice();
+ for(let i=0;i<dogGroups.length;i++){let actor=dogGroups[i],p=ambientAt(actor,time),d=dogAt(actor,p);if(Math.hypot(player.x-d.x,player.y-d.y)>90)continue;out.push({id:'walker'+i,x:d.x,y:d.y,name:i?'犬のお散歩中の人':'コーギーのお散歩中の人',action:'pet',actor,pose:{...p,moving:false},dogPose:{...d,moving:false},lines:i?['あっ、ごめんなさい！ 人が大好きでね。','よかったら、なでてあげて。','（犬がうれしそうにしっぽを振っている。）']:['こんにちは！ コーギーも海が好きみたい。','よかったら、なでてあげて。','（コーギーがちょこんとおすわりした。）'],again:['また会ったね！ ほら、覚えてるみたい。']})}
+ for(let i=0;i<ambient.length;i++){let actor=ambient[i],p=ambientAt(actor,time),n=null;if(Math.hypot(player.x-p.x,player.y-p.y)>90)continue;
+  if(actor.kind==='fish'){const caught=(talkCounts.get('ambient'+i)||0)%3===2;n={name:'釣り人',caught,lines:['今日はなかなか釣れんねえ。','でも、海を見てるだけでも楽しいんよ。'],again:caught?['おっ！ きたきた！','（小さな魚が、夕陽を受けてきらっと光った。）']:['おっ！ ……あ、逃げられた。']};}
+  else if(actor.kind==='bike')n={name:'自転車の人',lines:['こんにちは！ 風が気持ちいいね。'],again:['気をつけて、いい散歩を！']};
+  else if(actor.role==='runner')n={name:'ランニング中の人',lines:['こんにちは！ 夕方の海沿い、走るには最高！'],again:['また会ったね！ もうひと往復してくるよ。']};
+  else if(i===2)n={name:'駅前で休んでいる人',lines:['前に、朝早く大阪から高松に来た人がいたよ。','駅に着いてから、しばらくぼーっと立っていたな。','旅って、何でもない風景が特別になることがあるね。'],again:['おかえりなさい、って言いたくなる街だよね。']};
+  else if(i===6)n={name:'カメラを持った旅人',lines:['すみません、写真を一枚お願いできますか？','（海を背景に、写真を撮った。）','ありがとう！ きれいな色だね。'],again:['いい写真が撮れたよ。ありがとう！']};
+  if(n)out.push({...n,id:'ambient'+i,x:p.x,y:p.y,actor,pose:{...p,moving:false}});
+ }
+ for(let i=0;i<benches.length;i++){const b=benches[i];out.push({id:'seat'+i,x:b.x,y:b.y+23,name:'海辺のベンチ',action:'sit',bench:b})}
+ return out;
+}
+function closest(){let n=null,d=82;for(const obj of nearActors()){let q=Math.hypot(player.x-obj.x,player.y-obj.y);if(obj.action==='sit'&&q>35)continue;if(q<d){d=q;n=obj}}return n}
 function showLine(){el('speaker').textContent=active.name;el('line').textContent=active.lines[dialogIndex];el('next').textContent=dialogIndex===active.lines.length-1?'とじる ✓':'つぎへ ▸'}
-function advance(){if(!active)return;if(++dialogIndex>=active.lines.length){active=null;el('dialogue').classList.remove('show')}else showLine()}
-function interact(){if(scene){closeView();return;}route=[];if(active){advance();return}let n=closest();if(!n){const v=nearView();if(v)openView(v);return;}active=n;dialogIndex=0;visited.add(n.id);el('progress').textContent='✦ 出会い '+visited.size+' / 4';el('dialogue').classList.add('show');showLine();if(n.id==='light')finished=true}
+function setProgress(){el('progress').textContent='✦ 出会い '+visited.size}
+function advance(){if(!active)return;if(++dialogIndex>=active.lines.length){active=null;petting=null;el('dialogue').classList.remove('show')}else showLine()}
+function stand(){if(!seated)return;seated=null;player.step=0;route=[]}
+function interact(){if(photoOpen){closePhoto();return}if(scene){closeView();return;}route=[];if(active){advance();return}if(seated){stand();return}let n=closest();if(!n){const v=nearView();if(v)openView(v);return;}
+ if(n.action==='sit'){if(walkable(n.x,n.y)){Object.assign(player,{x:n.x,y:n.y,face:'up',step:0});seated=n.bench;}return}
+ const count=talkCounts.get(n.id)||0;talkCounts.set(n.id,count+1);
+ active={...n,lines:count&&n.again?n.again:n.lines};dialogIndex=0;visited.add(n.id);setProgress();
+ if(n.action==='pet'){petting={x:n.x,y:n.y};player.step=0;const side=player.x<=n.x?-1:1;const q={x:n.x+side*26,y:n.y+8};if(walkable(q.x,q.y))Object.assign(player,q);player.face=n.x<player.x?'left':'right'}
+ el('dialogue').classList.add('show');showLine();if(n.id==='light')finished=true;
+}
 function update(dt){
+ if(photoOpen)return;
  if(scene){sceneTime+=dt/1000;return;}
  time+=dt/1000;let speed=dt*.145,dx=(keys.right||held.right?1:0)-(keys.left||held.left?1:0),dy=(keys.down||held.down?1:0)-(keys.up||held.up?1:0);
- if(!active&&(dx||dy)){route=[];let norm=Math.hypot(dx,dy),p=collide(player.x+dx/norm*speed,player.y+dy/norm*speed);if(Math.hypot(player.x-p.x,player.y-p.y)>.01)player.step+=dt*.009;Object.assign(player,p);player.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}
- else if(!active&&route.length){let p=route[0],x=p.x-player.x,y=p.y-player.y,d=Math.hypot(x,y);if(d<=speed){player.x=p.x;player.y=p.y;route.shift()}else{let q=collide(player.x+x/d*speed,player.y+y/d*speed);if(Math.hypot(player.x-q.x,player.y-q.y)<.01)route=[];else{Object.assign(player,q);player.step+=dt*.009;player.face=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up')}}}
- updateView();
+ if(seated&&(dx||dy||route.length)){const pending=route;stand();route=pending;}
+ if(!active&&!seated&&(dx||dy)){route=[];let norm=Math.hypot(dx,dy),p=collide(player.x+dx/norm*speed,player.y+dy/norm*speed);if(Math.hypot(player.x-p.x,player.y-p.y)>.01)player.step+=dt*.009;Object.assign(player,p);player.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}
+ else if(!active&&!seated&&route.length){let p=route[0],x=p.x-player.x,y=p.y-player.y,d=Math.hypot(x,y);if(d<=speed){player.x=p.x;player.y=p.y;route.shift()}else{let q=collide(player.x+x/d*speed,player.y+y/d*speed);if(Math.hypot(player.x-q.x,player.y-q.y)<.01)route=[];else{Object.assign(player,q);player.step+=dt*.009;player.face=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up')}}}
+ if(!seated)updateView();
  let mins=17*60+10+Math.floor(Math.min(60,time/5));el('clock').textContent=Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')+(mins>=1080?' · DUSK':' · SUNSET');
- const n=closest();el('hint').textContent=n?'💬 '+n.name+' · はなす':finished?'✦ 今日の散歩、ありがとう':player.y>2480?'高松駅前広場 · 海へ ↑':player.y>1800?'サンポート · 海へ ↑':player.y>1150?'せとシーパレット · 灯台へ ↑':'玉藻防波堤 · せとしるべ ↑';
+ const n=closest();el('hint').textContent=seated?'海を眺める · はなすで立つ':n?(n.action==='sit'?'ベンチ · 座る':n.action==='pet'?'🐾 '+n.name+' · なでる':'💬 '+n.name+' · はなす'):finished?'✦ 今日の散歩、ありがとう':player.y>2480?'高松駅前広場 · 海へ ↑':player.y>1800?'サンポート · 海へ ↑':player.y>1150?'せとシーパレット · 灯台へ ↑':'玉藻防波堤 · せとしるべ ↑';
 }
 function cell(k){return{x:k%cols*CELL+CELL/2,y:Math.floor(k/cols)*CELL+CELL/2}}
 function nearest(x,y){let i=clamp(Math.floor(x/CELL),0,cols-1),j=clamp(Math.floor(y/CELL),0,rows-1);let best=-1,d=Infinity;for(let r=0;r<25;r++){for(let a=Math.max(0,i-r);a<=Math.min(cols-1,i+r);a++)for(let b=Math.max(0,j-r);b<=Math.min(rows-1,j+r);b++){if(Math.max(Math.abs(a-i),Math.abs(b-j))!==r)continue;let k=b*cols+a,p=cell(k),q=(p.x-x)**2+(p.y-y)**2;if(q<d&&walkable(p.x,p.y)){best=k;d=q}}if(best>=0&&r*CELL>Math.sqrt(d)+CELL)break}return best}
@@ -1385,9 +1505,17 @@ window.addEventListener('keydown',e=>{if(scene&&['Escape','e','E',' ','Enter'].i
 window.addEventListener('keyup',e=>{if(mapping[e.key])keys[mapping[e.key]]=false});
 window.addEventListener('blur',()=>{keys={};held={};route=[]});
 for(const b of document.querySelectorAll('[data-dir]')){let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();if(scene)return;route=[];held[d]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[d]=false)}
-C.addEventListener('pointerdown',e=>{if(active||scene)return;const r=C.getBoundingClientRect(),p=groundFromScreen((e.clientX-r.left)/r.width*C.width,(e.clientY-r.top)/r.height*C.height);if(p)route=makeRoute(p.x,p.y)});
+C.addEventListener('pointerdown',e=>{if(active||scene||photoOpen)return;if(seated)stand();const r=C.getBoundingClientRect(),p=groundFromScreen((e.clientX-r.left)/r.width*C.width,(e.clientY-r.top)/r.height*C.height);if(p)route=makeRoute(p.x,p.y)});
 el('viewTrigger').addEventListener('click',()=>{const v=nearView();if(v)openView(v)});el('sceneBack').addEventListener('click',closeView);el('next').addEventListener('click',advance);el('talk').addEventListener('click',interact);
-el('reset').addEventListener('click',()=>{Object.assign(player,spawn,{face:'up',step:0});time=0;route=[];keys={};held={};active=null;finished=false;closeView();sceneLatch=null;el('viewTrigger').classList.remove('show');visited.clear();el('dialogue').classList.remove('show');el('progress').textContent='✦ 出会い 0 / 4';follow()});
+function takePhoto(){
+ if(photoOpen||active)return;draw();const c=document.createElement('canvas'),scale=Math.max(1,Math.ceil(960/C.width)),margin=20; c.width=C.width*scale+margin*2;c.height=C.height*scale+margin*2+65;const g=c.getContext('2d');
+ g.fillStyle='#f4e6d3';g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;g.drawImage(C,margin,margin,C.width*scale,C.height*scale);
+ g.fillStyle='#365363';g.font='bold 21px sans-serif';g.fillText(scene?scene.title:'サンポート高松',margin,c.height-39);g.font='14px sans-serif';g.fillText('SUNPORT WALK  ·  瀬戸内の夕暮れ',margin,c.height-16);
+ const url=c.toDataURL('image/png');el('photoImg').src=url;el('photoSave').href=url;photoOpen=true;keys={};held={};route=[];el('photoModal').classList.add('show');
+}
+function closePhoto(){photoOpen=false;el('photoModal').classList.remove('show');keys={};held={}}
+el('photo').addEventListener('click',takePhoto);el('photoBack').addEventListener('click',closePhoto);
+el('reset').addEventListener('click',()=>{Object.assign(player,spawn,{face:'up',step:0});time=0;route=[];keys={};held={};active=null;petting=null;seated=null;talkCounts.clear();finished=false;closePhoto();closeView();sceneLatch=null;el('viewTrigger').classList.remove('show');visited.clear();el('dialogue').classList.remove('show');el('progress').textContent='✦ 出会い 0';follow()});
 el('sound').addEventListener('click',()=>{sound=!sound;el('sound').textContent=sound?'♪ 音 ON':'♪ 音 OFF';if(sound){try{audio=new(window.AudioContext||window.webkitAudioContext)();let osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=174.61;gain.gain.value=.008;osc.connect(gain);gain.connect(audio.destination);osc.start()}catch(e){sound=false;el('sound').textContent='♪ 音 OFF'}}else if(audio){audio.close();audio=null}});
 // Decrease internal pixel resolution only on sustained poor rendering cadence.
  // The displayed aspect ratio, camera framing, positions and controls are unchanged.
