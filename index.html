@@ -3,49 +3,53 @@
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,'Hiragino Kaku Gothic ProN',Meiryo,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101c2d;color:#f9ecdd;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}header{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:clamp(17px,3vw,23px);letter-spacing:.035em}header small{display:block;color:#b8c9d5;font-size:11px;margin-top:3px}.chip{background:#294356;padding:9px 12px;border:1px solid #50677a;border-radius:14px;font-size:12px;white-space:nowrap}.frame{position:relative;width:min(960px,100%);border:4px solid #476176;border-radius:13px;overflow:hidden;box-shadow:0 20px 65px #020a1599;background:#102235}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.tip{width:min(960px,100%);font-size:12px;color:#b7ccd6;line-height:1.7}.tips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tips kbd{background:#253d52;border:1px solid #557088;border-bottom-width:3px;border-radius:5px;padding:2px 5px;color:#f5e8cf}button{color:#fff4db;background:#294b5e;border:1px solid #7193a4;border-radius:12px;padding:10px;cursor:pointer;font-weight:bold}button:active{background:#557e8a}.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.hud span{background:#0b2135d9;border:1px solid #a3b7b4aa;padding:7px 10px;font-size:12px;border-radius:9px}.dialogue{position:absolute;left:3%;right:3%;bottom:3%;background:#132b44f2;border:3px solid #e0b89f;border-radius:10px;padding:13px 17px;box-shadow:0 8px 30px #0009;display:none;line-height:1.65;min-height:125px}.dialogue.show{display:block}.speaker{color:#ffcf93;font-weight:800;margin-bottom:4px}.dialogue p{margin:0 0 7px;font-size:clamp(13px,2.3vw,17px)}.dlgBottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a9c0cd}.dlgBottom button{padding:6px 13px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(960px,100%)}.dpad{display:grid;grid-template-columns:repeat(3,53px);grid-template-rows:repeat(2,43px);gap:4px;touch-action:none}.dpad button{padding:5px;font-size:20px;user-select:none;touch-action:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.interact{min-width:115px;min-height:74px;background:#935d59;border-color:#f1bea7}.actions{display:flex;flex-direction:column;gap:6px;align-items:end}.small{font-size:11px;color:#a9becc;text-align:right}.toolbar{display:flex;gap:6px}.toolbar button{font-size:11px;padding:7px 9px}.credits{font-size:11px;color:#8aa2b5;text-align:center} @media(min-width:800px) and (pointer:fine){.controls{display:none}} @media(max-width:480px){body{padding:6px;gap:5px}.frame{border-width:2px}header{padding:4px}.hud{left:5px;top:5px}.hud span{font-size:10px;padding:4px 6px}.dialogue{bottom:2%;min-height:110px;padding:8px 10px}.dialogue p{font-size:12px}.tips{font-size:10px}.credits{font-size:9px}}
 @media (max-width:650px) and (orientation:portrait){body{justify-content:flex-start;padding-top:8px}.frame{width:min(100%,480px)}.tip .tips>span:first-child{display:none}.dialogue p{font-size:15px}.dialogue{min-height:125px}.controls{max-width:480px;flex:none}.hud span{font-size:11px}.credits{font-size:10px}}
+.view-trigger{display:none;position:absolute;right:12px;bottom:12px;padding:10px 14px;background:#785f55;border-color:#d7c3aa;z-index:2}.view-trigger.show{display:block}.scene-panel{display:none;position:absolute;left:0;right:0;bottom:0;padding:20px 14px 12px;background:linear-gradient(transparent,#101b2cbb);align-items:flex-end;justify-content:space-between;gap:12px;z-index:3}.scene-panel.show{display:flex}#sceneTitle{font-size:clamp(15px,2.5vw,23px);font-weight:600;color:#fff0d5;letter-spacing:.05em;text-shadow:0 2px 5px #152333}#sceneBack{background:#283f51d9;border-color:#e4cbb7;font-size:12px;white-space:nowrap}.cinematic .hud,.cinematic .dialogue,.cinematic .view-trigger{display:none}
 </style></head><body>
 <header><div><b>🌊 サンポート散歩</b><small>瀬戸内の夕暮れを、ゆっくり歩こう。</small></div><div class="chip" id="clock">17:10 · SUNSET</div></header>
-<div class="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
+<div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た架空のピクセルワールド · v0.3</div>
+<div class="credits">高松・サンポートから着想を得た架空のピクセルワールド · v0.4</div>
 <script>
 (()=>{
 'use strict';
 const C=document.querySelector('#game'),ctx=C.getContext('2d');
-const W=3200,H=2400, CELL=20, cols=W/CELL,rows=H/CELL;
+const W=3200,H=2400,WEST=820, CELL=20, cols=W/CELL,rows=H/CELL;
 const el=id=>document.getElementById(id);
 const spawn={x:1580,y:2220},player={...spawn,face:'down',step:0};
 let keys={},held={},route=[],time=0,last=0,visited=new Set(),active=null,dialogIndex=0,finished=false,sound=false,audio=null;
-let camera={x:0,y:0,w:960,h:576,zoom:1};
+let camera={x:WEST,y:0,w:960,h:576,zoom:1};
+let scene=null,sceneTime=0,sceneLatch=null;
+const viewpoints=[{id:'plaza',x:1910,y:1120,r:86,title:'夕陽の広場'},{id:'lighthouse',x:2600,y:285,r:66,title:'赤灯台・せとしるべ'}];
 const areas=[
- {x:40,y:1000,w:3120,h:1360},
+ {x:WEST,y:1000,w:2340,h:1360},
  {x:2510,y:178,w:180,h:880},
  {x:2440,y:110,w:320,h:155}
 ];
 const buildings=[
  {x:860,y:2165,w:610,h:135,ht:122,type:'station',name:'高松駅',roof:'#688695',wall:'#b3c6c6',trim:'#466b80'},
- {x:650,y:1820,w:380,h:155,ht:114,type:'cafe',name:'喫茶 しおかぜ',roof:'#9b7363',wall:'#d3b394',trim:'#6c655b'},
+ {x:870,y:1820,w:294,h:155,ht:114,type:'cafe',name:'喫茶 しおかぜ',roof:'#9b7363',wall:'#d3b394',trim:'#6c655b'},
  {x:2070,y:1810,w:390,h:155,ht:126,type:'udon',name:'さぬき うどん',roof:'#a65c56',wall:'#d1aa86',trim:'#6d554e'},
- {x:270,y:1540,w:370,h:140,ht:154,type:'city',name:'',roof:'#7e8f9e',wall:'#aebec0',trim:'#657c8d'},
  {x:2550,y:1610,w:420,h:165,ht:148,type:'city',name:'',roof:'#a39a89',wall:'#cabda5',trim:'#7a8588'},
  {x:1800,y:1310,w:300,h:125,ht:82,type:'kiosk',name:'港の売店',roof:'#6c9388',wall:'#bfd0b1',trim:'#5d7d75'},
- {x:400,y:1180,w:410,h:140,ht:128,type:'city',name:'',roof:'#708b97',wall:'#c0ccd0',trim:'#687c86'},
+ {x:840,y:1375,w:228,h:136,ht:108,type:'city',name:'',roof:'#708b97',wall:'#c0ccd0',trim:'#687c86'},
+ {x:2110,y:1455,w:260,h:118,ht:85,type:'kiosk',name:'',roof:'#9b7468',wall:'#dfc1a0',trim:'#776a61'},
  {x:2535,y:139,w:130,h:80,ht:122,type:'light',name:'',roof:'#8e4550',wall:'#b84852',trim:'#663c50'}
 ];
 const parks=[
  {x:1120,y:1420,w:440,h:288},
  {x:1730,y:1480,w:290,h:220},
- {x:130,y:1800,w:350,h:430},
  {x:2700,y:1850,w:340,h:320},
  {x:865,y:1065,w:525,h:230}
 ];
 const trees=[];
 for(const p of parks)for(let j=0;j<2;j++)for(let i=0;i<3;i++)trees.push({x:p.x+52+i*(p.w-105)/2,y:p.y+54+j*(p.h-110),type:'tree'});
-for(let x=300;x<3000;x+=290)trees.push({x,y:1995,type:'tree'});
-const benches=[{x:1490,y:1110},{x:1600,y:1110},{x:1420,y:1614},{x:1890,y:1660},{x:1280,y:1240},{x:2380,y:1120}];
+for(let x=915;x<3000;x+=290)trees.push({x,y:1995,type:'tree'});
+for(let x of [1100,1210,2310,2420,2815])trees.push({x,y:1290,type:'tree'});
+const benches=[{x:1490,y:1110},{x:1600,y:1110},{x:1420,y:1614},{x:1890,y:1660},{x:1280,y:1240},{x:2380,y:1120},{x:1785,y:1190},{x:2035,y:1190}];
 const lamps=[];
-for(let x=90;x<3150;x+=180)lamps.push({x,y:1020});
+for(let x=860;x<3150;x+=180)lamps.push({x,y:1020});
+for(let y=1520;y<2220;y+=160)for(let x of [1375,1785])lamps.push({x,y});
 for(let y=320;y<1000;y+=155){lamps.push({x:2527,y},{x:2675,y:y+55})}
 const npcs=[
  {id:'cat',x:1360,y:1570,name:'海辺のねこ',lines:['にゃあ。ここは風が気持ちいいね。','急いで歩かなくても大丈夫。海はいつでもここにあるよ。','……にゃ。']},
@@ -68,7 +72,7 @@ function visible(x,y,w,h){return x+w>=camera.x-70&&x<=camera.x+camera.w+70&&y+h>
 function resize(){let portrait=window.innerWidth<=650&&window.innerHeight>window.innerWidth;
  C.width=portrait?480:960;C.height=portrait?540:576;camera.zoom=portrait?1.08:1.12;
  camera.w=C.width/camera.zoom;camera.h=C.height/camera.zoom;ctx.imageSmoothingEnabled=false;follow();}
-function follow(){camera.x=clamp(player.x-camera.w/2,0,W-camera.w);camera.y=clamp(player.y-camera.h*.54,0,H-camera.h)}
+function follow(){camera.x=clamp(player.x-camera.w/2,WEST,W-camera.w);camera.y=clamp(player.y-camera.h*.54,0,H-camera.h)}
 window.addEventListener('resize',resize);
 function cityGround(){
  const t=Math.min(1,time/260);
@@ -95,6 +99,10 @@ function cityGround(){
  rect(40,1370,3120,100,'#b0b3a5');rect(40,2265,3120,85,'#b1b0a5');
  for(let x=80;x<3150;x+=84)rect(x,1864,42,3,'#e1d7bd');
  for(let y=1500;y<2350;y+=60)rect(1578,y,3,26,'#dfd2bc');
+ // Street details and a compact western edge.
+ rect(WEST,1000,12,1360,'#a69886');
+ for(let y=1320;y<2300;y+=110){rect(WEST+20,y,37,64,'#a4b194');rect(WEST+26,y+6,25,52,'#778e79');for(let i=0;i<4;i++)rect(WEST+29+i%2*12,y+12+i*13,5,4,i%2?'#ddbf94':'#d5a4a2')}
+ for(let x=1020;x<3050;x+=230){rect(x,1730,80,19,'#a19381');rect(x+5,1734,70,11,'#82977c');for(let i=0;i<7;i++)rect(x+10+i*10,1737,4,4,i%2?'#d4a79b':'#e7c69a')}
  // Crosswalk leading to the seaside.
  for(let i=0;i<13;i++){rect(1399+i*27,1767,14,103,'#e5dcc8');rect(1399+i*27,1881,14,89,'#e5dcc8')}
  for(let i=0;i<10;i++)rect(1405+i*35,1380,18,79,'#e6ddc8');
@@ -102,6 +110,13 @@ function cityGround(){
  // Tile grid in central pedestrian plaza.
  for(let y=1280;y<1720;y+=40)rect(1410,y,345,1,'#ae9e89');
  for(let x=1410;x<1770;x+=48)rect(x,1275,1,450,'#ae9e89');
+ // The circular seaside plaza: leave its centre empty for future encounters.
+ oval(1910,1125,185,112,'#9f9485');oval(1910,1118,179,106,'#e0d2bb');oval(1910,1118,165,96,'#c8b49a');oval(1910,1118,153,85,'#e0cbb0');
+ for(let i=0;i<36;i++){let a=i*Math.PI/18;let x=1910+Math.cos(a)*143,y=1118+Math.sin(a)*78;rect(x-4,y-2,8,4,'#b09e8a')}
+ oval(1910,1118,65,38,'#d2bda0');oval(1910,1118,57,33,'#e9d6ba');
+ poly([[1910,1093],[1929,1118],[1910,1143],[1891,1118]],'#b9a283');
+ for(let a of [0,Math.PI/2,Math.PI,Math.PI*1.5])rect(1910+Math.cos(a)*91-4,1118+Math.sin(a)*55-2,8,4,'#ad9b85');
+ label('海辺の円形広場',1910,1248,19);
  // Pier surface is visually elevated; keep the same edges used by collision.
  rect(2510,255,180,745,'#b2a28f');rect(2522,255,156,745,'#d1bd9c');
  for(let y=260;y<1000;y+=16)if(visible(2520,y,160,16)){rect(2522,y,156,2,'#af9b80');rect(y%32===4?2591:2635,y,1,16,'#b6a289')}
@@ -157,7 +172,66 @@ function sprite(x,y,coat,hair,isPlayer){
  else rect(x-10,y-42,20,14,hair);
 }
 function drawNPC(n){if(n.id==='cat'){oval(n.x,n.y+3,11,4,'#4d655c55');rect(n.x-9,n.y-11,20,12,'#d2a17a');rect(n.x-9,n.y-18,5,9,'#d2a17a');rect(n.x+6,n.y-18,5,9,'#d2a17a');rect(n.x+8,n.y-5,12,4,'#d2a17a');rect(n.x-5,n.y-8,2,2,'#344956');rect(n.x+4,n.y-8,2,2,'#344956')}else if(n.id!=='light')sprite(n.x,n.y,n.id==='vendor'?'#dab67d':'#6d8fa6',n.id==='vendor'?'#5c4640':'#d2baac',false)}
+function pixelSun(x,y,r,col){
+ for(let j=-r;j<=r;j++){let span=Math.floor(Math.sqrt(Math.max(0,r*r-j*j)));rect(x-span,y+j,span*2+1,1,col)}
+}
+function drawScene(v){
+ const sw=240,sh=Math.round(sw*C.height/C.width),scale=C.width/sw,horizon=Math.round(sh*.50),isLight=v.id==='lighthouse';
+ const sunX=isLight?64:116,sunY=horizon-Math.max(19,sh*.085)+Math.min(7,sceneTime*.035),sunR=Math.min(19,Math.max(13,sw*.065));
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);ctx.setTransform(scale,0,0,C.height/sh,0,0);
+ // Deliberately limited warm palette: each band is a different pixel colour.
+ for(let y=0;y<horizon;y+=2){let p=y/horizon,c=p<.58?mix('#646f99','#c58e9d',p/.58):mix('#c58e9d','#efb18a',(p-.58)/.42);rect(0,y,sw,3,c)}
+ // Thin, broken cloud banks stay clear of the sun.
+ for(let i=0;i<9;i++){let x=(i*61+Math.floor(sceneTime*.85))%270-25,y=6+(i*19)%Math.max(12,horizon-27),w=16+(i%4)*12;let col=i%2?'#e2a9a5':'#d4a0aa';rect(x,y,w,2,col);rect(x+6,y-2,w*.65,2,col);rect(x+10,y+2,w*.40,1,'#f6c4ad')}
+ pixelSun(sunX,Math.round(sunY),sunR+5,'#edba95');pixelSun(sunX,Math.round(sunY),sunR,'#ffe0a3');pixelSun(sunX-2,Math.round(sunY)-3,sunR-3,'#ffebba');
+ // Distant layered island silhouettes leave a gap beneath the sun.
+ let h=horizon;
+ poly([[0,h],[0,h-13],[12,h-16],[22,h-13],[34,h-21],[44,h-18],[53,h-11],[70,h-7],[75,h]],'#77778b');
+ poly([[0,h],[0,h-8],[16,h-10],[27,h-6],[40,h-11],[53,h-8],[71,h]],'#626d82');
+ poly([[sw,h],[sw,h-15],[225,h-16],[215,h-21],[205,h-16],[192,h-11],[180,h-13],[165,h-7],[153,h]],'#7b7788');
+ poly([[sw,h],[sw,h-8],[220,h-10],[209,h-7],[192,h-9],[171,h-4],[153,h]],'#626e82');
+ rect(0,horizon,sw,1,'#f1c2a1');
+ // Perspective: waves get wider as they approach the viewer.
+ for(let y=horizon+1;y<sh;y++){let p=(y-horizon)/(sh-horizon);rect(0,y,sw,1,mix('#ad999e','#365b73',Math.min(1,p*1.34)))}
+ for(let y=horizon+3;y<sh-4;y+=Math.max(2,Math.floor((y-horizon)/12))){
+   let p=(y-horizon)/(sh-horizon),n=7,step=sw/n;
+   for(let i=0;i<n;i++){let seed=(i*89+y*19)%53,w=5+Math.floor(p*20)+(i%3)*3,x=(i*step+seed+Math.floor(sceneTime*(1+p*2)))%sw;rect(x,y,w,1,p<.3?'#d6b6ae':'#76949d');if(p>.45&&i%3===0)rect(x+2,y+1,w*.5,1,'#9eafb0')}
+   // Warm shimmering path follows the sun and widens toward the shore.
+   let rw=5+p*45+Math.sin(y*.57+sceneTime*2.1)*7,rx=sunX+Math.sin(y*.14+sceneTime*.35)*p*9;
+   rect(rx-rw/2,y,Math.max(4,rw),1,p<.45?'#f4c497':'#c69b92');
+   if(y%3===0)rect(rx-rw*.25,y,Math.max(2,rw*.5),1,'#f1d0a0');
+ }
+ // Far ferry in profile, a small detail against the horizon.
+ let boatX=150+Math.floor(sceneTime*.3)%28,by=horizon+8;rect(boatX,by,23,2,'#5e6878');poly([[boatX,by],[boatX+25,by],[boatX+21,by+3],[boatX+3,by+3]],'#515f72');rect(boatX+5,by-4,12,4,'#f0d8bd');rect(boatX+10,by-7,3,3,'#bca6a0');
+ if(isLight){
+   // Eye-level view of Setoshirube, with the red glass tower and pier on the right.
+   let bx=177,base=Math.round(sh*.80),towerH=Math.round(sh*.59),top=base-towerH,tw=Math.max(23,Math.min(35,Math.round(sh*.14)));
+   poly([[bx-27,base-6],[bx+28,base-6],[sw,sh],[sw,sh],[92,sh]],'#7b777e');
+   poly([[bx-25,base-9],[bx+28,base-9],[sw,sh-5],[98,sh-5]],'#b3a397');
+   for(let j=0;j<8;j++){let p=j/8,y=base-7+(sh-base+8)*p;let l=bx-25-(bx-98-25)*p,r=bx+28+(sw-bx-28)*p;rect(l,y,r-l,1,'#998c88')}
+   // Cylindrical silhouette, darker outer rim and translucent illuminated glass.
+   rect(bx-tw*.64,base-9,tw*1.28,10,'#8e797b');
+   rect(bx-tw/2,top+9,tw,towerH-9,'#8e3b4b');
+   rect(bx-tw*.39,top+9,tw*.69,towerH-9,'#ce5759');
+   rect(bx-tw*.31,top+12,tw*.14,towerH-15,'#ef8c70');
+   rect(bx+tw*.31,top+12,tw*.13,towerH-15,'#a54150');
+   for(let y=top+16;y<base-7;y+=7){rect(bx-tw/2,y,tw,1,'#963f4d');rect(bx-tw*.29,y+1,tw*.42,1,'#e37567')}
+   for(let i=1;i<4;i++)rect(bx-tw/2+i*tw/4,top+10,1,towerH-12,'#a84b53');
+   rect(bx-tw*.62,top+4,tw*1.24,5,'#754253');rect(bx-tw*.49,top-4,tw*.98,8,'#edb088');rect(bx-tw*.29,top-3,tw*.58,6,'#ffd29a');rect(bx-tw*.66,top-7,tw*1.32,3,'#724659');rect(bx-2,top-12,4,5,'#46596b');
+   rect(bx-4,base-17,8,16,'#663c4c');rect(bx-3,base-15,6,5,'#c7756a');
+   // Left pier railing recedes toward the tower.
+   for(let i=0;i<7;i++){let p=i/6,x=bx-30-(bx-92-30)*p,y=base-10+(sh-base)*p;rect(x,y-6-p*8,2,10+p*8,'#556d78');rect(x,y-7-p*8,8+p*7,2,'#e0c5a7')}
+ }else{
+   // Open sea, a low foreground rail and stone ledge at the circular plaza.
+   rect(0,sh-13,sw,13,'#776f77');rect(0,sh-15,sw,4,'#c6ad9a');
+   for(let x=5;x<sw;x+=29){rect(x,sh-24,3,15,'#4c6876');rect(x-1,sh-25,5,3,'#d1baa4')}
+   rect(0,sh-27,sw,2,'#bfc1b7');rect(0,sh-25,sw,2,'#5d7780');
+ }
+ ctx.setTransform(1,0,0,1,0,0);
+}
+
 function draw(){
+ if(scene){drawScene(scene);return;}
  follow();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);ctx.setTransform(camera.zoom,0,0,camera.zoom,-camera.x*camera.zoom,-camera.y*camera.zoom);
  cityGround();
  // Depth sort by the physical feet of each sprite rather than the roof.
@@ -169,19 +243,26 @@ function draw(){
  for(const n of npcs)if(visible(n.x-20,n.y-50,40,60))items.push({z:n.y,draw:()=>drawNPC(n)});
  items.push({z:player.y,draw:()=>sprite(player.x,player.y,'#bf748c','#523e4b',true)});
  items.sort((a,b)=>a.z-b.z).forEach(i=>i.draw());
+ const spot=nearView();if(spot&&!active){oval(spot.x,spot.y,15,8,'#f6e0ae66');label('✦',spot.x,spot.y-11,18,'#fff3c4')}
  const n=closest();if(n&&!active){rect(n.x-10,n.y-65,22,20,'#314a5b');label('!',n.x+1,n.y-50,16,'#ffe0a0')}
  if(route.length){let p=route.at(-1);oval(p.x,p.y,9,5,'#f7e5b5aa')}
  ctx.setTransform(1,0,0,1,0,0);
  if(time>90)rect(0,0,C.width,C.height,'rgba(39,36,74,'+Math.min(.22,(time-90)/950)+')');
 }
+function nearView(){return viewpoints.find(v=>Math.hypot(player.x-v.x,player.y-v.y)<v.r)||null;}
+function openView(v){if(active||scene)return;scene=v;sceneTime=0;sceneLatch=v.id;route=[];keys={};held={};el('sceneTitle').textContent=v.title;el('scenePanel').classList.add('show');el('viewTrigger').classList.remove('show');el('frame').classList.add('cinematic');if(v.id==='lighthouse'){visited.add('light');finished=true;el('progress').textContent='✦ 出会い '+visited.size+' / 4'}}
+function closeView(){if(!scene)return;scene=null;el('scenePanel').classList.remove('show');el('frame').classList.remove('cinematic');keys={};held={};route=[];follow();}
+function updateView(){const v=nearView();if(!v){sceneLatch=null;el('viewTrigger').classList.remove('show');return;}if(active){el('viewTrigger').classList.remove('show');return;}el('viewTrigger').textContent=v.id==='plaza'?'夕陽を眺める':'灯台を眺める';el('viewTrigger').classList.add('show');if(sceneLatch!==v.id)openView(v)}
 function closest(){let n=null,d=82;for(const obj of npcs){let q=Math.hypot(player.x-obj.x,player.y-obj.y);if(q<d){d=q;n=obj}}return n}
 function showLine(){el('speaker').textContent=active.name;el('line').textContent=active.lines[dialogIndex];el('next').textContent=dialogIndex===active.lines.length-1?'とじる ✓':'つぎへ ▸'}
 function advance(){if(!active)return;if(++dialogIndex>=active.lines.length){active=null;el('dialogue').classList.remove('show')}else showLine()}
-function interact(){route=[];if(active){advance();return}let n=closest();if(!n)return;active=n;dialogIndex=0;visited.add(n.id);el('progress').textContent='✦ 出会い '+visited.size+' / 4';el('dialogue').classList.add('show');showLine();if(n.id==='light')finished=true}
+function interact(){if(scene){closeView();return;}route=[];if(active){advance();return}let n=closest();if(!n){const v=nearView();if(v)openView(v);return;}active=n;dialogIndex=0;visited.add(n.id);el('progress').textContent='✦ 出会い '+visited.size+' / 4';el('dialogue').classList.add('show');showLine();if(n.id==='light')finished=true}
 function update(dt){
+ if(scene){sceneTime+=dt/1000;return;}
  time+=dt/1000;let speed=dt*.145,dx=(keys.right||held.right?1:0)-(keys.left||held.left?1:0),dy=(keys.down||held.down?1:0)-(keys.up||held.up?1:0);
  if(!active&&(dx||dy)){route=[];let norm=Math.hypot(dx,dy),p=collide(player.x+dx/norm*speed,player.y+dy/norm*speed);if(Math.hypot(player.x-p.x,player.y-p.y)>.01)player.step+=dt*.009;Object.assign(player,p);player.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}
  else if(!active&&route.length){let p=route[0],x=p.x-player.x,y=p.y-player.y,d=Math.hypot(x,y);if(d<=speed){player.x=p.x;player.y=p.y;route.shift()}else{let q=collide(player.x+x/d*speed,player.y+y/d*speed);if(Math.hypot(player.x-q.x,player.y-q.y)<.01)route=[];else{Object.assign(player,q);player.step+=dt*.009;player.face=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up')}}}
+ updateView();
  let mins=17*60+10+Math.floor(Math.min(60,time/5));el('clock').textContent=Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')+(mins>=1080?' · DUSK':' · SUNSET');
  const n=closest();el('hint').textContent=n?'💬 '+n.name+' · はなす':finished?'✦ 今日の散歩、ありがとう':player.y>1900?'高松駅前 · 海へ ↑':player.y>1370?'街の散歩道 · 海へ ↑':player.y>1000?'せとシーパレット · 灯台へ →':'玉藻防波堤 · せとしるべ ↑';
 }
@@ -189,13 +270,13 @@ function cell(k){return{x:k%cols*CELL+CELL/2,y:Math.floor(k/cols)*CELL+CELL/2}}
 function nearest(x,y){let i=clamp(Math.floor(x/CELL),0,cols-1),j=clamp(Math.floor(y/CELL),0,rows-1);let best=-1,d=Infinity;for(let r=0;r<25;r++){for(let a=Math.max(0,i-r);a<=Math.min(cols-1,i+r);a++)for(let b=Math.max(0,j-r);b<=Math.min(rows-1,j+r);b++){if(Math.max(Math.abs(a-i),Math.abs(b-j))!==r)continue;let k=b*cols+a,p=cell(k),q=(p.x-x)**2+(p.y-y)**2;if(q<d&&walkable(p.x,p.y)){best=k;d=q}}if(best>=0&&r*CELL>Math.sqrt(d)+CELL)break}return best}
 function makeRoute(x,y){if(!landAt(x,y))return[];let start=nearest(player.x,player.y),goal=nearest(x,y);if(start<0||goal<0)return[];let prev=new Int32Array(cols*rows);prev.fill(-1);prev[start]=start;let q=[start];for(let h=0;h<q.length;h++){let k=q[h];if(k===goal)break;let i=k%cols,j=Math.floor(k/cols);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){let ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=cols||nj>=rows)continue;let n=nj*cols+ni,p=cell(n);if(prev[n]!==-1||!walkable(p.x,p.y))continue;prev[n]=k;q.push(n)}}if(prev[goal]<0)return[];let out=[];for(let k=goal;k!==start;k=prev[k])out.push(cell(k));out.push(cell(start));return out.reverse()}
 const mapping={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};
-window.addEventListener('keydown',e=>{if(mapping[e.key]){keys[mapping[e.key]]=true;e.preventDefault()}if(['e','E',' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)interact()}});
+window.addEventListener('keydown',e=>{if(scene&&['Escape','e','E',' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)closeView();return;}if(scene)return;if(mapping[e.key]){keys[mapping[e.key]]=true;e.preventDefault()}if(['e','E',' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)interact()}});
 window.addEventListener('keyup',e=>{if(mapping[e.key])keys[mapping[e.key]]=false});
 window.addEventListener('blur',()=>{keys={};held={};route=[]});
-for(const b of document.querySelectorAll('[data-dir]')){let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();route=[];held[d]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[d]=false)}
-C.addEventListener('pointerdown',e=>{if(active)return;const r=C.getBoundingClientRect(),x=camera.x+(e.clientX-r.left)/r.width*camera.w,y=camera.y+(e.clientY-r.top)/r.height*camera.h;route=makeRoute(x,y)});
-el('next').addEventListener('click',advance);el('talk').addEventListener('click',interact);
-el('reset').addEventListener('click',()=>{Object.assign(player,spawn,{face:'down',step:0});time=0;route=[];keys={};held={};active=null;finished=false;visited.clear();el('dialogue').classList.remove('show');el('progress').textContent='✦ 出会い 0 / 4';follow()});
+for(const b of document.querySelectorAll('[data-dir]')){let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();if(scene)return;route=[];held[d]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[d]=false)}
+C.addEventListener('pointerdown',e=>{if(active||scene)return;const r=C.getBoundingClientRect(),x=camera.x+(e.clientX-r.left)/r.width*camera.w,y=camera.y+(e.clientY-r.top)/r.height*camera.h;route=makeRoute(x,y)});
+el('viewTrigger').addEventListener('click',()=>{const v=nearView();if(v)openView(v)});el('sceneBack').addEventListener('click',closeView);el('next').addEventListener('click',advance);el('talk').addEventListener('click',interact);
+el('reset').addEventListener('click',()=>{Object.assign(player,spawn,{face:'down',step:0});time=0;route=[];keys={};held={};active=null;finished=false;closeView();sceneLatch=null;el('viewTrigger').classList.remove('show');visited.clear();el('dialogue').classList.remove('show');el('progress').textContent='✦ 出会い 0 / 4';follow()});
 el('sound').addEventListener('click',()=>{sound=!sound;el('sound').textContent=sound?'♪ 音 ON':'♪ 音 OFF';if(sound){try{audio=new(window.AudioContext||window.webkitAudioContext)();let osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=174.61;gain.gain.value=.008;osc.connect(gain);gain.connect(audio.destination);osc.start()}catch(e){sound=false;el('sound').textContent='♪ 音 OFF'}}else if(audio){audio.close();audio=null}});
 function loop(ts){let dt=last?Math.min(40,ts-last):16;last=ts;update(dt);draw();requestAnimationFrame(loop)}
 resize();requestAnimationFrame(loop);
