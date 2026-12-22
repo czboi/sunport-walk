@@ -9,7 +9,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.22</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.23</div>
 <script>
 (()=>{
 'use strict';
@@ -509,15 +509,30 @@ function box3(b,ht,front,side,roof){
  wall3(x,near,0,w,ht,front);
 }
 function perspectiveSky(){
- const h=lens.horizon,t=Math.min(1,time/300),sw=C.width,sh=C.height;
- for(let y=0;y<h;y+=3){let p=y/h;rect(0,y,sw,3,p<.65?mix('#a08fae','#db9fa9',p/.65):mix('#db9fa9','#f4bd9e',(p-.65)/.35))}
- let sunX=Math.round(sw*.2),sunY=Math.round(h*.73);
- pixelSun(sunX,sunY,Math.round(sh*.032),'#ffd8a5');pixelSun(sunX,sunY,Math.round(sh*.027),'#ffebbb');
- for(let i=0;i<17;i++){let x=Math.floor(grain(i,3)*sw),y=5+Math.floor(grain(i,8)*(h*.7)),w=8+Math.floor(grain(i,4)*sw*.13);rect(x,y,w,2,'#e8b1b0');rect(x+6,y-2,w*.62,2,'#f0bcb2');rect(x+13,y+2,w*.4,2,'#efbcb3')}
- // Distant Setouchi islands drawn as stepped silhouettes.
- for(let x=0;x<sw;x+=4){let u=x/sw,n=Math.max(0,Math.sin(u*16+1)*.65+Math.sin(u*7-1)*.35),hh=3+Math.round(n*sh*.042/2)*2;rect(x,h-hh,4,hh,'#8e8ca3');if(n>.5)rect(x,h-hh+4,4,hh-4,'#9994aa')}
- for(let y=Math.floor(h);y<sh;y+=3){let p=(y-h)/(sh-h);rect(0,y,sw,4,mix(mix('#a4adb8','#527d91',Math.min(1,p*1.65)),'#445f78',t*.55))}
- for(let y=Math.floor(h)+3;y<sh;y+=Math.max(3,Math.round((y-h)/42))){let p=(y-h)/(sh-h),m=5+Math.floor(p*11);for(let i=0;i<m;i++){let x=(grain(i,y,8)*sw+Math.floor(time*(1+p*3)))%sw,w=5+grain(y,i,6)*(8+p*29);rect(Math.round(x/2)*2,y,Math.round(w/2)*2,2,mix('#adc4bd','#7b9dab',p))}let x=sunX+Math.sin(y*.3+time*.6)*p*24,w=8+p*sw*.20;rect(Math.round(x-w/2),y,w,2,'rgba(255,205,161,'+(.16+.17*(1-p))+')')}
+ const h=lens.horizon,t=Math.min(1,time/300),sw=C.width,sh=C.height,sunX=Math.round(sw*.2),sunY=Math.round(h*.69);
+ // Warm rose and muted violet sky like the original left-hand concept.
+ for(let y=0;y<h;y+=3){let p=y/h;rect(0,y,sw,3,p<.55?mix('#ac8da8','#e1a3af',p/.55):mix('#e1a3af','#ffc4a0',(p-.55)/.45))}
+ let r=Math.round(sh*.031);pixelSun(sunX,sunY,r+8,'#f9c3a1');pixelSun(sunX,sunY,r+4,'#ffdaae');pixelSun(sunX,sunY,r,'#fff0b9');
+ for(let i=0;i<20;i++){let x=Math.floor(grain(i,3)*sw),y=3+Math.floor(grain(i,8)*(h*.72)),w=9+Math.floor(grain(i,4)*sw*.11);
+  rect(x,y,w,2,'#eeb1ae');rect(x+5,y-2,w*.68,2,'#f4bbb1');rect(x+w*.23,y+2,w*.45,2,'#ffd0b9');if(i%3===0)rect(x+w*.53,y-4,w*.29,2,'#f8c1b8')}
+ // Layered, stepped island silhouettes at the horizon.
+ for(let x=0;x<sw;x+=4){let u=x/sw,n=Math.max(0,Math.sin(u*16+1)*.65+Math.sin(u*7-1)*.35),hh=3+Math.round(n*sh*.042/2)*2;rect(x,h-hh,4,hh,'#9a8da6');if(n>.5)rect(x,h-hh+4,4,hh-4,'#908ba2')}
+ for(let x=0;x<sw;x+=4){let u=x/sw,n=Math.max(0,Math.sin(u*20+2.7)*.65+Math.sin(u*6)*.35),hh=2+Math.round(n*sh*.018/2)*2;rect(x,h-hh,4,hh,'#787f94')}
+ for(let y=Math.floor(h);y<sh;y+=3){let p=(y-h)/(sh-h),base=p<.35?mix('#9eb0b5','#719da7',p/.35):mix('#719da7','#396b7e',(p-.35)/.65);rect(0,y,sw,4,mix(base,'#435b7a',t*.38))}
+ // Small wave clusters increase in size with distance from the horizon.
+ for(let y=Math.floor(h)+2;y<sh;y+=Math.max(3,Math.round((y-h)/36))){let p=(y-h)/(sh-h),m=8+Math.floor(p*10);
+  for(let i=0;i<m;i++){
+   let x=(grain(i,y,8)*sw+Math.floor(time*(1+p*2)))%sw,w=4+grain(y,i,6)*(7+p*28);
+   let c=grain(i,y,11)>.69?'#c1d0c6':grain(i,y,7)>.45?'#92b5b5':'#54869a';
+   rect(Math.round(x/2)*2,y,Math.round(w/2)*2,p>.55?2:1,c);
+   if(i%5===0&&p>.24)rect(x+3,y+2,Math.max(3,w*.45),1,'#b4c7bf91');
+  }
+  // Broken golden glints, not an uninterrupted vertical strip.
+  let center=sunX+Math.sin(y*.17+time*.48)*p*21,width=7+p*sw*.19;
+  for(let j=0;j<3;j++){let spread=(grain(y,j,15)-.5)*width,xx=center+spread+Math.sin(time*1.3+j+y)*3,w=3+grain(y,j,18)*(3+p*17);
+   rect(xx,y,w,1.5,grain(y,j,13)>.48?'#f6c89ad0':'#ddae94a0')}
+  if(grain(y,5,8)>.65)rect(center-width*.12,y+1,width*.28,1,'#fce1afb0');
+ }
 }
 // Static pavement data is generated once for the three existing distance LODs.
 let tileCache=null;
@@ -528,21 +543,51 @@ function getTileCache(){
   const rows=new Map();tileCache[unit]=rows;
   for(let y=0;y<H;y+=unit){let py=Math.min(H,y+unit),row=new Map();rows.set(y,row);
    for(let x=0;x<W;x+=unit)if(inPoly(x+2,y+2,coast)&&inPoly(x+unit-2,y+2,coast)&&inPoly(x+2,py-2,coast)&&inPoly(x+unit-2,py-2,coast)){
-    let k=grain(Math.floor(x/unit),Math.floor(y/unit),5);row.set(x,{col:mix('#cbb3a7','#e5c8b5',.10+Math.round(k*10)/10*.39),fleck:k>.78});
+    let k=grain(Math.floor(x/unit),Math.floor(y/unit),5);row.set(x,{col:mix(unit>=60?'#c7ada6':k>.64?'#c9aaa1':'#bfa7a5','#e6c6ad',.22+Math.round(k*10)/10*(unit>=60?.28:.44)),fleck:k>.78});
    }
   }
  }
  return tileCache;
 }
 const pierTiles=[];
-for(let y=pierB.y;y<pierA.y;y+=16)for(let i=0;i<8;i++)pierTiles.push({x:pierA.x-pierR+5+i*21+(Math.floor(y/16)%2)*3,y,col:mix('#c5ad9e','#e5c5ad',grain(i,y,7)*.55)});
+for(let y=pierB.y;y<pierA.y;y+=16)for(let i=0;i<8;i++)pierTiles.push({x:pierA.x-pierR+5+i*21+(Math.floor(y/16)%2)*3,y,col:mix('#b9a2a0','#e7c7af',.20+grain(i,y,7)*.58)});
 const endTiles=[];
-for(let y=endDeck.y+9;y<endDeck.y+endDeck.h-9;y+=20)for(let x=endDeck.x+9;x<endDeck.x+endDeck.w-9;x+=20)endTiles.push({x,y,w:Math.min(19,endDeck.x+endDeck.w-9-x),h:Math.min(19,endDeck.y+endDeck.h-9-y),col:mix('#c9b0a0','#e9ceb6',grain(x,y,4)*.65)});
+for(let y=endDeck.y+9;y<endDeck.y+endDeck.h-9;y+=20)for(let x=endDeck.x+9;x<endDeck.x+endDeck.w-9;x+=20)endTiles.push({x,y,w:Math.min(19,endDeck.x+endDeck.w-9-x),h:Math.min(19,endDeck.y+endDeck.h-9-y),col:mix('#bfa5a0','#e9ceb6',.18+grain(x,y,4)*.65)});
 function collectTile(groups,x,y,w,h,col,z=0){let a=groups.get(col);if(!a){a=[];groups.set(col,a)}a.push([x,y,w,h,z])}
 function drawTileGroups(groups){for(const [col,tiles] of groups){ctx.beginPath();for(const a of tiles)floor3(a[0],a[1],a[2],a[3],col,a[4],true);ctx.fillStyle=col;ctx.fill()}}
+
+function clipLand(){
+ ctx.beginPath();const d=endDeck,shapes=[visualCoast,ringPoints(palette.x,palette.y,palette.rx,palette.ry,48),pierPolygon(pierR),[[d.x,d.y],[d.x+d.w,d.y],[d.x+d.w,d.y+d.h],[d.x,d.y+d.h]]];
+ for(const shape of shapes){let p=clippedFace(shape.map(a=>[a[0],a[1],.6])).map(a=>project3(...a)).filter(Boolean);if(p.length<3)continue;
+  let area=0;for(let i=0;i<p.length;i++){let q=p[(i+1)%p.length];area+=p[i].x*q.y-q.x*p[i].y}if(area<0)p.reverse();
+  ctx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);ctx.closePath()
+ }ctx.clip();
+}
+function groundShade(x,y,w,h,height,alpha=.22){
+ // Sun is to the left and beyond the pier; shadows extend south-east.
+ let dx=height*.72,dy=height*.44;
+ flat3([[x,y],[x+w,y],[x+w+dx,y+dy],[x+w+dx,y+h+dy],[x+dx,y+h+dy],[x,y+h]],'rgba(76,61,92,'+alpha+')',.8);
+}
+function staticShadows(){
+ ctx.save();clipLand();
+ const heights={station:83,orne:79,symbol:245,hotel:173,terminal:82,arena:95,chikusei:72};
+ for(const b of buildings)if(b.type!=='light'&&objectVisible(b.x+b.w/2,b.y+b.h,0,380))groundShade(b.x,b.y,b.w,b.h,heights[b.type]||80,.20);
+ for(const t of trees)if(objectVisible(t.x,t.y,0,200)){groundShade(t.x-4,t.y-5,8,9,68,.16);floorEllipse(t.x+43,t.y+25,27,15,'#51456235',.8)}
+ for(const l of lamps)if(objectVisible(l.x,l.y,0,140))groundShade(l.x-2,l.y-2,4,4,35,.22);
+ for(const b of benches)if(objectVisible(b.x,b.y,0,120))groundShade(b.x-22,b.y-5,44,10,12,.24);
+ // Low sun also gives the railing posts a rhythmic shadow on the deck.
+ for(const e of frameEdges||getBoundaryEdges())if(edgeVisible(e)&&lens.y-e.p[1]<760)groundShade(e.p[0]-3,e.p[1]-3,5,5,25,.16);
+ ctx.restore();
+}
+function actorShadow(x,y,h,w=8){
+ if(!objectVisible(x,y,0,100))return;
+ groundShade(x-w*.5,y-2,w,5,h,.21);
+ floorEllipse(x+h*.6,y+h*.36,w*.55,3.1,'#51476232',.7);
+}
+
 function perspectiveTerrain(){
  // Underlying map coastline, the stepped Sea Palette, and straight breakwater.
- drawDeckWalls();flat3(visualCoast,'#b9b5ac');drawInlandContinuation();flat3(coast,'#ceb8a9');
+ drawDeckWalls();flat3(visualCoast,'#b9b5ac');drawInlandContinuation();flat3(coast,'#c4aaa4');
  // Draw paved surfaces only when all tile corners are above land; leave realistic shoreline edges.
  const nearY=Math.min(H,lens.y+60),farY=Math.max(0,lens.y-2400),tiles=getTileCache(),tileGroups=new Map(),flecks=[];
  for(let y=Math.floor(farY/20)*20;y<nearY;y+=20){
@@ -559,7 +604,7 @@ function perspectiveTerrain(){
  let p=palette;floorEllipse(p.x,p.y,p.rx,p.ry,'#8f8c96',0);
  for(let i=0;i<4;i++){let inset=i*9,z=i*3;floorEllipse(p.x,p.y,p.rx-inset,p.ry-inset*.8,i%2?'#d9bcac':'#c0a79d',z)}
  let rx=p.rx-35,ry=p.ry-29,z=10;
- for(let i=0;i<28;i++){let a=i*Math.PI/14,a2=(i+1)*Math.PI/14;face3([[p.x,p.y,z],[p.x+Math.cos(a)*rx,p.y+Math.sin(a)*ry,z],[p.x+Math.cos(a2)*rx,p.y+Math.sin(a2)*ry,z]],i%2?'#e3c5b2':'#ccb1a4')}
+ for(let i=0;i<28;i++){let a=i*Math.PI/14,a2=(i+1)*Math.PI/14;face3([[p.x,p.y,z],[p.x+Math.cos(a)*rx,p.y+Math.sin(a)*ry,z],[p.x+Math.cos(a2)*rx,p.y+Math.sin(a2)*ry,z]],i%2?'#e2c3ae':'#c6aaa6')}
  floorEllipse(p.x,p.y,24,17,'#f1d4b8',11);
  
  // Straight raised quay deck and long vanishing lines.
@@ -574,6 +619,7 @@ function perspectiveTerrain(){
  floor3(pierB.x-32,pierB.y-32,64,64,'#9f9298',1);
  floor3(pierB.x-28,pierB.y-28,56,56,'#d0bbaa',2);
  for(const e of frameEdges||getBoundaryEdges())floor3Edge(e);
+ staticShadows();
 }
 function objectVisible(x,y,z=0,margin=160){const p=project3(x,y,z);return !!p&&p.x>-margin&&p.x<C.width+margin&&p.y>-margin&&p.y<C.height+margin}
 function railing3(x,y,w,z=18){floor3(x-1,y-1,6,6,'#887e88');wall3(x-2,y,0,5,z,'#a9a09e');wall3(x-3,y,z,7,3,'#f5d6b6')}
@@ -1049,7 +1095,40 @@ function player3(){
   ctx.save();ctx.scale(a.w||1,a.h||1);ctx.drawImage(canvas,-36,-65);ctx.restore();
  }
  function linePx(x,y,xx,yy,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke()}
- function ambientActor(a,p){
+ 
+// Two independent walkers with leashed companions. Routes follow existing pedestrian areas.
+const dogGroups=[
+ {kind:'walk',path:[[700,2735],[1110,2735]],speed:24,offset:6,coat:'#a08078',hair:'#5e5057',skin:'#e8bd9f',pants:'#58616c',h:1.02,w:.91,hairStyle:'bob',garment:'longcoat',accessory:'tote',dog:'corgi',axis:'x'},
+ {kind:'walk',path:[[985,1690],[990,1560],[960,1420]],speed:23,offset:12,coat:'#75978f',hair:'#665a55',skin:'#d4a78f',pants:'#555c67',h:1.09,w:1.02,hairStyle:'cap',garment:'jacket',accessory:'',dog:'cream',axis:'y'}
+];
+function dogAt(a,p){
+ // The dog trots beside the owner and sniffs at a safe distance even while stopped.
+ let along=Math.sin(time*1.5+a.offset)*7+(p.moving?Math.sin(p.phase*.6)*4:0);
+ let x=p.x+(a.axis==='x'?29+along:26),y=p.y+(a.axis==='x'?-12:along);
+ if(!walkable(x,y)){x=p.x+(a.axis==='x'?-16:16);y=p.y+(a.axis==='x'?-14:0)}
+ return{x,y,face:p.face,moving:p.moving,phase:p.phase};
+}
+function walkingDog(a,p){
+ let tan=a.dog==='corgi',fur=tan?'#cb965c':'#d5cfc1',dark=tan?'#a86e49':'#a1a49c',cream=tan?'#f3ddbb':'#eee8d8',sign=p.face==='left'?-1:1,step=p.moving?Math.round(Math.sin(p.phase*1.8)*2):0;
+ let back=p.face==='up',side=p.face==='left'||p.face==='right';
+ oval(0,2,13,3,'#47545c37');ctx.save();ctx.scale(sign,1);
+ // A low long-bodied corgi and a slightly taller cream dog with different silhouettes.
+ const bodyH=tan?10:13,headY=tan?-18:-22;
+ rect(-10,-5+step,4,7,dark);rect(5,-5-step,4,7,dark);rect(-10,0+step,4,2,cream);rect(5,0-step,4,2,cream);
+ poly([[-14,-9],[-10,-bodyH-2],[7,-bodyH-2],[12,-9],[12,-4],[-13,-4]],dark);rect(-10,-bodyH-1,19,bodyH-4,fur);rect(-6,-7,14,3,cream);
+ if(!tan){poly([[-13,-10],[-19,-15],[-20,-20],[-16,-21],[-13,-17],[-13,-14]],fur)}else{rect(-16,-10+Math.round(Math.sin(time*5)*2),5,4,cream)}
+ if(side){rect(5,headY-3,10,13,fur);poly([[4,headY],[5,headY-9],[10,headY-5],[14,headY-8],[15,headY+2]],dark);rect(10,headY+4,9,5,cream);rect(15,headY+4,4,2,'#50464b');rect(12,headY+1,2,2,'#51464b');rect(5,headY+9,9,2,'#b07575')}
+ else{rect(-7,headY-2,14,12,fur);poly([[-8,headY],[-9,headY-8],[-3,headY-4],[3,headY-4],[9,headY-8],[8,headY]],dark);
+  if(!back){rect(-5,headY+2,10,6,cream);rect(-5,headY+1,2,2,'#51464b');rect(3,headY+1,2,2,'#51464b');rect(-2,headY+5,4,2,'#50464b')}
+  rect(-7,headY+9,14,2,'#b07575')}
+ ctx.restore();
+}
+function leash3(owner,dog){
+ const p=project3(owner.x+(dog.x>owner.x?6:-6),owner.y,14),q=project3(dog.x,dog.y,10);if(!p||!q)return;
+ ctx.strokeStyle='#6f5460';ctx.lineWidth=Math.max(.8,Math.min(1.7,p.k));ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo((p.x+q.x)/2,(p.y+q.y)/2+3,q.x,q.y);ctx.stroke();
+}
+
+function ambientActor(a,p){
   if(a.kind==='fish'){
    // Three anglers have different hats, body proportions and fishing equipment.
    let side=a.side,tipY=-48+Math.sin(time*.9+p.x)*2,tipX=side*43;
@@ -1122,6 +1201,26 @@ function cachedLayer(layer,key,lastKey,drawFn){
  if(key!==lastKey){const main=ctx;ctx=layer.getContext('2d');try{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);ctx.imageSmoothingEnabled=false;drawFn()}finally{ctx=main}}
  ctx.drawImage(layer,0,0);return key;
 }
+
+// A small hand-built set of tree sprites is cached, rather than regenerating foliage every frame.
+const foliageSprites=new Map();
+function treeArt(t){
+ let id=Math.abs(Math.floor(grain(t.x,t.y,61)*6))%6,canvas=foliageSprites.get(id);
+ if(!canvas){
+  canvas=document.createElement('canvas');canvas.width=108;canvas.height=115;let main=ctx;ctx=canvas.getContext('2d');
+  try{ctx.translate(54,100);const stretch=.90+id*.025;
+   rect(-4,-45,8,48,'#75675f');rect(-3,-43,3,46,'#ac8d72');rect(2,-39,2,36,'#514e51');
+   poly([[-3,-42],[-18,-66],[-14,-65],[2,-43],[15,-62],[19,-61],[5,-40]],'#806e60');
+   pixelOval(-1,-48,30*stretch,27,'#476c6b',3);pixelOval(13,-56,23*stretch,24,'#66877e',3);
+   pixelOval(-15,-64,23*stretch,23,'#789582',3);pixelOval(-3,-73,21*stretch,20,'#8fa88a',3);
+   pixelOval(-22,-52,13,14,'#759780',3);pixelOval(13,-43,17,11,'#577c72',3);
+   for(let i=0;i<68;i++){let x=Math.floor((grain(i,id,5)-.5)*57/3)*3,y=-90+Math.floor(grain(i,id,8)*51/3)*3;
+    if(Math.pow(x/31,2)+Math.pow((y+63)/30,2)<1){let col=grain(i,id,9)>.68?'#b0c09a':grain(i,id,3)>.48?'#91ab89':'#6e9480';rect(x,y,3+(i%3)*2,3,col)}}
+  }finally{ctx=main}foliageSprites.set(id,canvas)
+ }
+ ctx.drawImage(canvas,-54,-100);
+}
+
 function perspectiveDraw(){
  lensFrame();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);
  frameSlopes=getSlopeEdges().filter(edgeVisible);frameEdges=frameSlopes;
@@ -1129,22 +1228,29 @@ function perspectiveDraw(){
  ambientSea(C.width,C.height,lens.horizon,time);
  drawDeckWater();
  terrainKey=cachedLayer(terrainLayer,C.width+':'+C.height+':'+lens.x+':'+lens.y,terrainKey,()=>perspectiveTerrain());
+ // Dynamic shadows stay on the ground below the depth-sorted sprites.
+ ctx.save();clipLand();actorShadow(player.x,player.y,43,10);for(const a of ambient){const p=ambientAt(a,time);actorShadow(p.x,p.y,a.kind==='bike'?36:40,9)}for(const a of dogGroups){const p=ambientAt(a,time),d=dogAt(a,p);actorShadow(p.x,p.y,41,9);actorShadow(d.x,d.y,15,10)}ctx.restore();
  // Buildings and actors are rendered from far to near according to their feet.
  const items=[];queueRails(items);
  for(const b of buildings)items.push({y:b.y+b.h,draw:()=>landmark3(b)});
- for(const t of trees)items.push({y:t.y,draw:()=>billboard(t.x,t.y,()=>tree({x:0,y:0}),1)});
- for(let y=2090;y<2820;y+=155)for(const x of [-76,1910])if(objectVisible(x,y,0,100))items.push({y,draw:()=>billboard(x,y,()=>tree({x:0,y:0}),.8)});
+ for(const t of trees)items.push({y:t.y,draw:()=>billboard(t.x,t.y,()=>treeArt(t),1)});
+ for(let y=2090;y<2820;y+=155)for(const x of [-76,1910])if(objectVisible(x,y,0,100))items.push({y,draw:()=>billboard(x,y,()=>treeArt({x,y}),.8)});
  for(let x=Math.floor((lens.x-800)/170)*170+80;x<lens.x+800;x+=170){const y=2985;if(objectVisible(x,y,0,100))items.push({y,draw:()=>billboard(x,y,()=>tree({x:0,y:0}),.8)})}
  for(const b of benches)items.push({y:b.y,draw:()=>billboard(b.x,b.y,()=>bench({x:0,y:0}))});
  for(const l of lamps)items.push({y:l.y,draw:()=>billboard(l.x,l.y,()=>lamp({x:0,y:0}))});
  for(const n of npcs)if(n.id!=='light')items.push({y:n.y,draw:()=>billboard(n.x,n.y,()=>storyActor(n))});
  for(const a of ambient){let p=ambientAt(a,time);if(objectVisible(p.x,p.y,0,90))items.push({y:p.y,draw:()=>billboard(p.x,p.y,()=>ambientActor(a,p),.78)});}
+ for(const a of dogGroups){const p=ambientAt(a,time),d=dogAt(a,p);if(objectVisible(p.x,p.y,0,100)||objectVisible(d.x,d.y,0,100)){
+  items.push({y:Math.min(p.y,d.y)-1,draw:()=>leash3(p,d)});
+  items.push({y:p.y,draw:()=>billboard(p.x,p.y,()=>ambientHuman(a,p),.78)});
+  items.push({y:d.y,draw:()=>billboard(d.x,d.y,()=>walkingDog(a,d),.75)});
+ }}
  items.push({y:player.y,draw:()=>billboard(player.x,player.y,()=>player3(),.84)});
  items.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
  const near=closest();if(near&&!active)uprightText('!',near.x,near.y,60,19,'#ffe3b1');
  const spot=nearView();if(spot&&!active)uprightText('✦',spot.x,spot.y,12,18,'#fff1c7');
  if(route.length){let p=route.at(-1);floorEllipse(p.x,p.y,9,5,'#f7e2baaa',1)}
- rect(0,0,C.width,C.height,'rgba(219,155,130,.04)');if(time>90)rect(0,0,C.width,C.height,'rgba(64,46,86,'+Math.min(.18,(time-90)/1100)+')');
+ rect(0,0,C.width,C.height,'rgba(235,166,144,.055)');if(time>90)rect(0,0,C.width,C.height,'rgba(64,46,86,'+Math.min(.18,(time-90)/1100)+')');
 }
 
 function draw(){if(scene){drawScene(scene);return;}perspectiveDraw();}
