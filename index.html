@@ -9,11 +9,11 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.16</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.17</div>
 <script>
 (()=>{
 'use strict';
-const C=document.querySelector('#game'),ctx=C.getContext('2d');
+const C=document.querySelector('#game');let ctx=C.getContext('2d');
 const W=1920,H=2880,WEST=0, CELL=20, cols=W/CELL,rows=H/CELL;
 const el=id=>document.getElementById(id);
 const spawn={x:855,y:2640},player={...spawn,face:'up',step:0};
@@ -72,8 +72,10 @@ function poly(pts,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(...pts[0]);for(l
 function oval(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
 function label(s,x,y,size=18,col='#fff1d9',align='center'){ctx.textAlign=align;ctx.font='bold '+size+'px sans-serif';ctx.fillStyle='#31444bcc';ctx.fillText(s,x+1,y+2);ctx.fillStyle=col;ctx.fillText(s,x,y)}
 function visible(x,y,w,h){return x+w>=camera.x-70&&x<=camera.x+camera.w+70&&y+h>=camera.y-70&&y<=camera.y+camera.h+70}
+let qualityLevel=0;
 function resize(){let portrait=window.innerWidth<=650&&window.innerHeight>window.innerWidth;
- C.width=portrait?480:960;C.height=portrait?540:576;camera.zoom=portrait?1.08:1.12;
+ const sizes=portrait?[[480,540],[400,450],[352,396]]:[[960,576],[800,480],[720,432]];
+ const size=sizes[qualityLevel];C.width=size[0];C.height=size[1];camera.zoom=portrait?1.08:1.12;
  camera.w=C.width/camera.zoom;camera.h=C.height/camera.zoom;ctx.imageSmoothingEnabled=false;follow();}
 function follow(){camera.x=clamp(player.x-camera.w/2,WEST,W-camera.w);camera.y=clamp(player.y-camera.h*.54,0,H-camera.h)}
 window.addEventListener('resize',resize);
@@ -423,16 +425,41 @@ function depth3(p){const d=lens.y-p[1];return d*lens.c+(lens.height-p[2])*lens.s
 function project3(x,y,z=0){const d=lens.y-y,depth=d*lens.c+(lens.height-z)*lens.s;if(depth<lens.near-.0001)return null;return{x:lens.cx+lens.f*(x-lens.x)/depth,y:lens.cy-lens.f*(d*lens.s+(z-lens.height)*lens.c)/depth,depth,k:lens.f/depth}}
 function groundFromScreen(sx,sy){lensFrame();const q=(lens.cy-sy)/lens.f,den=lens.s-q*lens.c;if(den<=.012)return null;const d=lens.height*(lens.c+q*lens.s)/den,depth=d*lens.c+lens.height*lens.s;if(depth<lens.near)return null;return{x:lens.x+(sx-lens.cx)*depth/lens.f,y:lens.y-d}}
 function clippedFace(pts){let out=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],da=depth3(a),db=depth3(b),ia=da>=lens.near,ib=db>=lens.near;if(ia)out.push(a);if(ia!==ib){const t=(lens.near-da)/(db-da);out.push(a.map((n,k)=>n+(b[k]-n)*t))}}return out}
+// Project directly into a single Canvas path; avoid per-face map/filter/spread allocations.
 function face3(pts,col){
- const p=clippedFace(pts).map(a=>project3(...a)).filter(Boolean);if(p.length<3)return;
- let left=Math.min(...p.map(a=>a.x)),right=Math.max(...p.map(a=>a.x)),top=Math.min(...p.map(a=>a.y)),bottom=Math.max(...p.map(a=>a.y));
- if(right<-6||left>C.width+6||bottom<-6||top>C.height+6)return;
- const snap=n=>Math.round(n/2)*2;
- poly(p.map(a=>[snap(a.x),snap(a.y)]),col);
+ let src=pts,near=false;for(let i=0;i<pts.length;i++){if(depth3(pts[i])<lens.near){near=true;break}}
+ if(near)src=clippedFace(pts);if(src.length<3)return;
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ ctx.beginPath();
+ for(let i=0;i<src.length;i++){
+  const p=src[i],d=lens.y-p[1],h=lens.height-p[2],dep=d*lens.c+h*lens.s;
+  if(dep<lens.near-.001)return;
+  let x=lens.cx+lens.f*(p[0]-lens.x)/dep,y=lens.cy-lens.f*(d*lens.s-h*lens.c)/dep;
+  if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+  x=Math.round(x*.5)*2;y=Math.round(y*.5)*2;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ }
+ if(maxX<-6||minX>C.width+6||maxY<-6||minY>C.height+6)return;
+ ctx.closePath();ctx.fillStyle=col;ctx.fill();
 }
 function flat3(pts,col,z=0){face3(pts.map(p=>[p[0],p[1],z]),col)}
-function floor3(x,y,w,h,col,z=0){face3([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]],col)}
-function wall3(x,y,z,w,h,col){face3([[x,y,z],[x+w,y,z],[x+w,y,z+h],[x,y,z+h]],col)}
+function floor3(x,y,w,h,col,z=0,pathOnly=false){
+ // Horizontal tiles share depth and y projection on each of their two edges.
+ const d0=lens.y-y,d1=d0-h,hh=lens.height-z,p0=d0*lens.c+hh*lens.s,p1=d1*lens.c+hh*lens.s;
+ if(p0<lens.near||p1<lens.near){if(pathOnly||p0<lens.near&&p1<lens.near)return;face3([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]],col);return}
+ const k0=lens.f/p0,k1=lens.f/p1,y0=lens.cy-k0*(d0*lens.s-hh*lens.c),y1=lens.cy-k1*(d1*lens.s-hh*lens.c),
+ xx=x-lens.x,x0=lens.cx+xx*k0,x1=lens.cx+(xx+w)*k0,x2=lens.cx+(xx+w)*k1,x3=lens.cx+xx*k1;
+ if(y1<-6&&y0<-6||y1>C.height+6&&y0>C.height+6||Math.max(x1,x2)<-6||Math.min(x0,x3)>C.width+6)return;
+ const yy0=Math.round(y0*.5)*2,yy1=Math.round(y1*.5)*2;if(yy0===yy1)return;
+ if(!pathOnly)ctx.beginPath();ctx.moveTo(Math.round(x0*.5)*2,yy0);ctx.lineTo(Math.round(x1*.5)*2,yy0);ctx.lineTo(Math.round(x2*.5)*2,yy1);ctx.lineTo(Math.round(x3*.5)*2,yy1);ctx.closePath();if(!pathOnly){ctx.fillStyle=col;ctx.fill()}
+}
+function wall3(x,y,z,w,h,col){
+ const d=lens.y-y,h0=lens.height-z,h1=h0-h,p0=d*lens.c+h0*lens.s,p1=d*lens.c+h1*lens.s;
+ if(p0<lens.near||p1<lens.near){if(p0<lens.near&&p1<lens.near)return;face3([[x,y,z],[x+w,y,z],[x+w,y,z+h],[x,y,z+h]],col);return}
+ const k0=lens.f/p0,k1=lens.f/p1,y0=lens.cy-k0*(d*lens.s-h0*lens.c),y1=lens.cy-k1*(d*lens.s-h1*lens.c),xx=x-lens.x,x0=lens.cx+xx*k0,x1=lens.cx+(xx+w)*k0,x2=lens.cx+(xx+w)*k1,x3=lens.cx+xx*k1;
+ if(Math.max(y0,y1)<-6||Math.min(y0,y1)>C.height+6||Math.max(x1,x2)<-6||Math.min(x0,x3)>C.width+6)return;
+ const yy0=Math.round(y0*.5)*2,yy1=Math.round(y1*.5)*2;if(yy0===yy1)return;
+ ctx.beginPath();ctx.moveTo(Math.round(x0*.5)*2,yy0);ctx.lineTo(Math.round(x1*.5)*2,yy0);ctx.lineTo(Math.round(x2*.5)*2,yy1);ctx.lineTo(Math.round(x3*.5)*2,yy1);ctx.closePath();ctx.fillStyle=col;ctx.fill();
+}
 function uprightText(text,x,y,z,scale=1,color='#fff1db'){
  const p=project3(x,y,z);if(!p||p.x<-120||p.x>C.width+120||p.y<-30||p.y>C.height+30||p.k<.32)return;
  label(text,Math.round(p.x),Math.round(p.y),clamp(Math.round(p.k*scale),8,22),color);
@@ -458,21 +485,40 @@ function perspectiveSky(){
  for(let y=Math.floor(h);y<sh;y+=3){let p=(y-h)/(sh-h);rect(0,y,sw,4,mix(mix('#a4adb8','#527d91',Math.min(1,p*1.65)),'#445f78',t*.55))}
  for(let y=Math.floor(h)+3;y<sh;y+=Math.max(3,Math.round((y-h)/42))){let p=(y-h)/(sh-h),m=5+Math.floor(p*11);for(let i=0;i<m;i++){let x=(grain(i,y,8)*sw+Math.floor(time*(1+p*3)))%sw,w=5+grain(y,i,6)*(8+p*29);rect(Math.round(x/2)*2,y,Math.round(w/2)*2,2,mix('#adc4bd','#7b9dab',p))}let x=sunX+Math.sin(y*.3+time*.6)*p*24,w=8+p*sw*.20;rect(Math.round(x-w/2),y,w,2,'rgba(255,205,161,'+(.16+.17*(1-p))+')')}
 }
+// Static pavement data is generated once for the three existing distance LODs.
+let tileCache=null;
+function getTileCache(){
+ if(tileCache)return tileCache;
+ tileCache={};
+ for(const unit of [20,40,60,100]){
+  const rows=new Map();tileCache[unit]=rows;
+  for(let y=0;y<H;y+=unit){let py=Math.min(H,y+unit),row=new Map();rows.set(y,row);
+   for(let x=0;x<W;x+=unit)if(inPoly(x+2,y+2,coast)&&inPoly(x+unit-2,y+2,coast)&&inPoly(x+2,py-2,coast)&&inPoly(x+unit-2,py-2,coast)){
+    let k=grain(Math.floor(x/unit),Math.floor(y/unit),5);row.set(x,{col:mix('#cbb3a7','#e5c8b5',.10+Math.round(k*10)/10*.39),fleck:k>.78});
+   }
+  }
+ }
+ return tileCache;
+}
+const pierTiles=[];
+for(let y=pierB.y;y<pierA.y;y+=16)for(let i=0;i<8;i++)pierTiles.push({x:pierA.x-pierR+5+i*21+(Math.floor(y/16)%2)*3,y,col:mix('#c5ad9e','#e5c5ad',grain(i,y,7)*.55)});
+const endTiles=[];
+for(let y=endDeck.y+9;y<endDeck.y+endDeck.h-9;y+=20)for(let x=endDeck.x+9;x<endDeck.x+endDeck.w-9;x+=20)endTiles.push({x,y,w:Math.min(19,endDeck.x+endDeck.w-9-x),h:Math.min(19,endDeck.y+endDeck.h-9-y),col:mix('#c9b0a0','#e9ceb6',grain(x,y,4)*.65)});
+function collectTile(groups,x,y,w,h,col,z=0){let a=groups.get(col);if(!a){a=[];groups.set(col,a)}a.push([x,y,w,h,z])}
+function drawTileGroups(groups){for(const [col,tiles] of groups){ctx.beginPath();for(const a of tiles)floor3(a[0],a[1],a[2],a[3],col,a[4],true);ctx.fillStyle=col;ctx.fill()}}
 function perspectiveTerrain(){
  // Underlying map coastline, the stepped Sea Palette, and straight breakwater.
  drawDeckWalls();flat3(visualCoast,'#b9b5ac');drawInlandContinuation();flat3(coast,'#ceb8a9');
  // Draw paved surfaces only when all tile corners are above land; leave realistic shoreline edges.
- const nearY=Math.min(H,lens.y+60),farY=Math.max(0,lens.y-2400);
+ const nearY=Math.min(H,lens.y+60),farY=Math.max(0,lens.y-2400),tiles=getTileCache(),tileGroups=new Map(),flecks=[];
  for(let y=Math.floor(farY/20)*20;y<nearY;y+=20){
-   let distance=lens.y-y,unit=distance>950?60:distance>440?40:20,gap=distance>750?0:1,row=Math.floor(y/20);if(row%(unit/20)!==0)continue;let py=Math.min(H,y+unit),p=project3(lens.x,y,0);if(!p)continue;
+   let distance=lens.y-y,unit=distance>1300?100:distance>750?60:distance>350?40:20,gap=distance>750?0:1,row=Math.floor(y/20);if(row%(unit/20)!==0)continue;let py=Math.min(H,y+unit),p=project3(lens.x,y,0);if(!p)continue;
    let half=C.width/(2*p.k)+unit*2;const start=Math.max(0,Math.floor((lens.x-half)/unit)*unit),end=Math.min(W,lens.x+half);
-   for(let x=start;x<end;x+=unit){let k=grain(Math.floor(x/unit),Math.floor(y/unit),5);
-    if(inPoly(x+2,y+2,coast)&&inPoly(x+unit-2,y+2,coast)&&inPoly(x+2,py-2,coast)&&inPoly(x+unit-2,py-2,coast)){
-      floor3(x,y,unit-gap,py-y-gap,mix('#cbb3a7','#e5c8b5',.10+k*.39));
-      if(k>.78&&distance<550)floor3(x+3,y+2,unit*.35,2,'#ecd0bc');
-    }
+   const rowTiles=tiles[unit].get(y);if(!rowTiles)continue;for(let x=start;x<end;x+=unit){let tile=rowTiles.get(x);
+    if(tile){collectTile(tileGroups,x,y,unit-gap,py-y-gap,tile.col);if(tile.fleck&&distance<550)flecks.push([x+3,y+2,unit*.35,2,0])}
    }
  }
+ drawTileGroups(tileGroups);if(flecks.length)drawTileGroups(new Map([['#ecd0bc',flecks]]));
  // Garden promenade and stone station plaza retain their exact footprint.
  for(const p of parks){floor3(p.x,p.y,p.w,p.h,'#c4b5a3');floor3(p.x+6,p.y+6,p.w-12,p.h-12,'#91a58c');for(let k=0;k<20;k++){let x=p.x+9+grain(k,9)*Math.max(4,p.w-19),y=p.y+9+grain(k,11)*Math.max(4,p.h-19);floor3(x,y,5,3,k%3?'#a9b99c':'#748f7c')}}
  // Round plaza: stacked stone steps and radial paving sections.
@@ -485,19 +531,15 @@ function perspectiveTerrain(){
  // Straight raised quay deck and long vanishing lines.
  flat3(pierPolygon(pierR),'#c8ae9f');
  flat3(pierPolygon(pierR-30),'#ddc3ae');
- for(let y=pierB.y;y<pierA.y;y+=16){
-  const x=pierA.x-pierR+5;
-  if(y>lens.y+30||y<lens.y-2200)continue;
-  for(let i=0;i<8;i++){let u=x+i*21;floor3(u+(Math.floor(y/16)%2)*3,y,19,14,mix('#c5ad9e','#e5c5ad',grain(i,y,7)*.55))}
- }
+ const pierGroups=new Map();for(const tile of pierTiles)if(tile.y<=lens.y+30&&tile.y>=lens.y-2200)collectTile(pierGroups,tile.x,tile.y,19,14,tile.col);drawTileGroups(pierGroups);
  const d=endDeck;
  floor3(d.x,d.y,d.w,d.h,'#baaaa6');
  floor3(d.x+7,d.y+7,d.w-14,d.h-14,'#e2c9b5');
- for(let yy=d.y+9;yy<d.y+d.h-9;yy+=20)for(let xx=d.x+9;xx<d.x+d.w-9;xx+=20)floor3(xx,yy,Math.min(19,d.x+d.w-9-xx),Math.min(19,d.y+d.h-9-yy),mix('#c9b0a0','#e9ceb6',grain(xx,yy,4)*.65),.3);
+ const endGroups=new Map();for(const tile of endTiles)collectTile(endGroups,tile.x,tile.y,tile.w,tile.h,tile.col,.3);drawTileGroups(endGroups);
  // The lighthouse is physically centred on the square end deck, not on its edge.
  floor3(pierB.x-32,pierB.y-32,64,64,'#9f9298',1);
  floor3(pierB.x-28,pierB.y-28,56,56,'#d0bbaa',2);
- for(const e of getBoundaryEdges())floor3Edge(e);
+ for(const e of frameEdges||getBoundaryEdges())floor3Edge(e);
 }
 function objectVisible(x,y,z=0,margin=160){const p=project3(x,y,z);return !!p&&p.x>-margin&&p.x<C.width+margin&&p.y>-margin&&p.y<C.height+margin}
 function railing3(x,y,w,z=18){floor3(x-1,y-1,6,6,'#887e88');wall3(x-2,y,0,5,z,'#a9a09e');wall3(x-3,y,z,7,3,'#f5d6b6')}
@@ -575,8 +617,9 @@ function getSlopeEdges(){
  slopeCache=edges.map(e=>({...e,bp:miter(e.p,e),bq:miter(e.q,e),quay:(e.p[1]+e.q[1])/2<1100}));
  return slopeCache;
 }
-function drawDeckWalls(){
- const edges=getSlopeEdges().filter(edgeVisible),waterZ=-39;
+let frameSlopes=null,frameEdges=null;
+function drawDeckWater(){
+ const edges=frameSlopes||getSlopeEdges().filter(edgeVisible),waterZ=-39;
  // Draw water contact farther out, at the actual foot of the sloped dyke.
  for(const e of edges){
   const {p,q,bp,bq,nx,ny}=e,far=lens.y-(p[1]+q[1])/2>1500,wet=4+Math.sin(time*1.25+p[0]*.05+p[1]*.035)*2.2;
@@ -584,6 +627,9 @@ function drawDeckWalls(){
   strip(-1,far?7:15,waterZ,'#456c7a99');
   if(!far){strip(8,18,waterZ+.1,'#729ca37f');if(grain(Math.round(p[0]),Math.round(p[1]),8)>.25)strip(wet+3,wet+5,waterZ+.2,'#c5d6ca99');if(grain(Math.round(p[0]),Math.round(p[1]),9)>.6)strip(20,22,waterZ+.2,'#acc4c54c')}
  }
+}
+function drawDeckWalls(){
+ const edges=(frameSlopes||getSlopeEdges().filter(edgeVisible)).slice(),waterZ=-39;
  // The sloping geometry is solid and visibly wider at its base. Mitered
  // joins close both square platform corners and concave pier shoulders.
  edges.sort((a,b)=>(a.p[1]+a.q[1])-(b.p[1]+b.q[1]));
@@ -620,7 +666,7 @@ function edgeRail(e){
  if(!far)floor3(ax-3,ay-3,6,6,'#8b939b',1);wall3(ax-2,ay,0,4,31,'#87969f');if(!far)wall3(ax-3,ay,29,6,3,'#eee1ca');
 }
 function queueRails(items){
- for(const e of getBoundaryEdges())if(edgeVisible(e))items.push({y:(e.p[1]+e.q[1])/2,draw:()=>edgeRail(e)});
+ for(const e of frameEdges||getBoundaryEdges())if(frameEdges||edgeVisible(e))items.push({y:(e.p[1]+e.q[1])/2,draw:()=>edgeRail(e)});
 }
 function tower3(b){
  const cx=b.x+b.w/2,cy=b.y+b.h/2,rad=19,height=b.ht+b.h,glow=clamp((time-48)/170,0,1),n=8;
@@ -656,7 +702,7 @@ function landmark3(b){
  const ww=b.type==='symbol'?17:b.type==='hotel'?17:24,hh=b.type==='symbol'?14:b.type==='hotel'?16:20;
  for(let z=12;z<ht-8;z+=hh){
   for(let xx=x+8;xx<x+w-8;xx+=ww){
-   let c=mix('#7d98a9','#bed0cb',grain(Math.floor(xx/ww),z,3)*.57);
+   let cache=b.windowColors||(b.windowColors=new Map()),key=xx+':'+z,c=cache.get(key);if(!c){c=mix('#7d98a9','#bed0cb',grain(Math.floor(xx/ww),z,3)*.57);cache.set(key,c)}
    wall3(xx,f+.5,z,Math.min(ww-4,x+w-xx-4),hh-4,c);
    wall3(xx+1,f+.8,z+hh-6,Math.min(ww-5,x+w-xx-5),2,'#d3d2c7');
   }
@@ -778,9 +824,21 @@ function player3(){
   }
  }
 
+// Offscreen layers reuse unchanged scenery; animated visitors remain on the live canvas.
+const skyLayer=document.createElement('canvas'),terrainLayer=document.createElement('canvas');
+let skyKey='',terrainKey='';
+function cachedLayer(layer,key,lastKey,drawFn){
+ if(layer.width!==C.width||layer.height!==C.height){layer.width=C.width;layer.height=C.height;lastKey='';}
+ if(key!==lastKey){const main=ctx;ctx=layer.getContext('2d');try{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);ctx.imageSmoothingEnabled=false;drawFn()}finally{ctx=main}}
+ ctx.drawImage(layer,0,0);return key;
+}
 function perspectiveDraw(){
  lensFrame();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);
- perspectiveSky();ambientSea(C.width,C.height,lens.horizon,time);perspectiveTerrain();
+ frameSlopes=getSlopeEdges().filter(edgeVisible);frameEdges=frameSlopes;
+ skyKey=cachedLayer(skyLayer,C.width+':'+C.height+':'+Math.floor(time*15),skyKey,()=>perspectiveSky());
+ ambientSea(C.width,C.height,lens.horizon,time);
+ drawDeckWater();
+ terrainKey=cachedLayer(terrainLayer,C.width+':'+C.height+':'+lens.x+':'+lens.y,terrainKey,()=>perspectiveTerrain());
  // Buildings and actors are rendered from far to near according to their feet.
  const items=[];queueRails(items);
  for(const b of buildings)items.push({y:b.y+b.h,draw:()=>landmark3(b)});
@@ -829,7 +887,22 @@ C.addEventListener('pointerdown',e=>{if(active||scene)return;const r=C.getBoundi
 el('viewTrigger').addEventListener('click',()=>{const v=nearView();if(v)openView(v)});el('sceneBack').addEventListener('click',closeView);el('next').addEventListener('click',advance);el('talk').addEventListener('click',interact);
 el('reset').addEventListener('click',()=>{Object.assign(player,spawn,{face:'up',step:0});time=0;route=[];keys={};held={};active=null;finished=false;closeView();sceneLatch=null;el('viewTrigger').classList.remove('show');visited.clear();el('dialogue').classList.remove('show');el('progress').textContent='✦ 出会い 0 / 4';follow()});
 el('sound').addEventListener('click',()=>{sound=!sound;el('sound').textContent=sound?'♪ 音 ON':'♪ 音 OFF';if(sound){try{audio=new(window.AudioContext||window.webkitAudioContext)();let osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=174.61;gain.gain.value=.008;osc.connect(gain);gain.connect(audio.destination);osc.start()}catch(e){sound=false;el('sound').textContent='♪ 音 OFF'}}else if(audio){audio.close();audio=null}});
-function loop(ts){let dt=last?Math.min(40,ts-last):16;last=ts;update(dt);draw();requestAnimationFrame(loop)}
+// Decrease internal pixel resolution only on sustained poor rendering cadence.
+ // The displayed aspect ratio, camera framing, positions and controls are unchanged.
+ let sampleFrames=0,sampleTime=0,sampleRender=0;
+ function loop(ts){
+  let elapsed=last?Math.min(100,ts-last):16,dt=elapsed;last=ts;
+  while(dt>0){let step=Math.min(20,dt);update(step);dt-=step}
+  const start=performance.now();draw();const cost=performance.now()-start;
+  if(!document.hidden&&elapsed<85&&!scene&&qualityLevel<2){
+   sampleFrames++;sampleTime+=elapsed;sampleRender+=cost;
+   if(sampleFrames>=90){
+    if(sampleTime/sampleFrames>25&&sampleRender/sampleFrames>12){qualityLevel++;resize()}
+    sampleFrames=0;sampleTime=0;sampleRender=0;
+   }
+  }else{sampleFrames=0;sampleTime=0;sampleRender=0}
+  requestAnimationFrame(loop);
+ }
 resize();requestAnimationFrame(loop);
 })();
 </script></body></html>
