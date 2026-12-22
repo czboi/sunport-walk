@@ -11,14 +11,17 @@ html,body,.frame,.controls,.toolbar,.dpad,canvas,button{-webkit-user-select:none
 .dpad,.dpad button,canvas{touch-action:none}
 button{-webkit-tap-highlight-color:transparent}
 .photo-card img{-webkit-touch-callout:default;touch-action:manipulation;-webkit-user-select:auto;user-select:auto}
-</style></head><body>
+ .prologue{position:absolute;inset:0;z-index:10;display:none;background:#090a0d;align-items:center;justify-content:center;padding:24px;text-align:center;opacity:0;touch-action:manipulation}
+ .prologue.show{display:flex}.prologue-line{margin:0;color:#f4e9dc;font-family:'Hiragino Mincho ProN','Yu Mincho',Georgia,serif;font-size:clamp(17px,3.1vw,26px);letter-spacing:.075em;line-height:2;opacity:0;text-wrap:balance}.prologue-skip{position:absolute;bottom:12px;right:12px;background:transparent;border-color:#a59a8866;color:#e0d5c5;font-size:11px;font-weight:400;padding:8px 12px;min-height:36px;opacity:0}.prologue-skip:focus-visible{outline:2px solid #e0d5c5}
+ </style></head><body>
 <header><div><b>🌊 サンポート散歩</b><small>瀬戸内の夕暮れを、ゆっくり歩こう。</small></div><div class="chip" id="clock">17:10 · SUNSET</div></header>
 <div class="frame story-mode" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><canvas id="viewFade" class="view-fade" aria-hidden="true"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><div class="scene-actions"><button id="waitNight">夜まで眺める</button><button id="sceneBack">散歩に戻る</button></div></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div>
 <div class="story-card show" id="introCard" role="dialog" aria-label="ゲームのはじまり"><div class="story-card-inner"><small>SUNPORT WALK</small><h1>まりの<br>サンポート散歩</h1><div class="card-divider"></div><p>潮風の吹く、夕暮れの高松。<br>今日は、少しだけ寄り道を。<br>行き先は、歩きながら決めよう。</p><button id="startWalk">散歩をはじめる</button></div></div>
-<div class="story-card" id="endingCard" role="dialog" aria-label="散歩の終わり"><div class="story-card-inner"><small>瀬戸内の夕暮れ</small><div class="card-divider"></div><p>いつか見たこの景色を、<br>もう一度、誰かに見せたくなった。</p><div class="card-credit">まりのサンポート散歩<br>制作・プログラム：czboi</div><button id="continueWalk">散歩をつづける</button><button class="secondary" id="titleBack">タイトルへ</button></div></div></div>
+<div id="prologue" class="prologue" role="dialog" aria-label="散歩の前に" aria-hidden="true"><p class="prologue-line" id="prologueLine" aria-live="polite"></p><button class="prologue-skip" id="skipPrologue">スキップ</button></div>
+<div class="story-card" id="endingCard" role="dialog" aria-label="散歩の終わり"><div class="story-card-inner"><small>瀬戸内の夕暮れ</small><div class="card-divider"></div><p>まりには、今日の夕陽が<br>どんな色に見えただろう。</p><div class="card-credit">まりのサンポート散歩<br>制作・プログラム：czboi</div><button id="continueWalk">散歩をつづける</button><button class="secondary" id="titleBack">タイトルへ</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound" aria-pressed="false">波音 OFF</button><button id="music" aria-pressed="false">BGM OFF</button><button id="photo">写真を撮る</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.37</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.38</div>
 <div id="photoModal" class="photo-modal" role="dialog" aria-label="旅の写真"><div class="photo-card"><img id="photoImg" alt="旅の写真"><p>写真を長押しして保存できます。</p><div class="photo-actions"><a id="photoSave" download="sunport-postcard.png">保存</a><button id="photoBack">散歩に戻る</button></div></div></div>
 <script>
 (()=>{
@@ -31,7 +34,7 @@ let keys={},held={},route=[],time=0,last=0,visited=new Set(),active=null,dialogI
 let camera={x:WEST,y:0,w:960,h:576,zoom:1};
 let scene=null,sceneTime=0,sceneLatch=null;
 let waitingForNight=false,sceneAnimBase=0;
-let introOpen=true,endingOpen=false,endingSeen=false,cardTime=0;
+let introOpen=true,endingOpen=false,endingSeen=false,cardTime=0,prologueTime=null;
 let music=false,seaGain=null,musicGain=null,audioTimer=null,nextNote=0,noteIndex=0;
 let seated=null,petting=null,photoOpen=false;const talkCounts=new Map();
 const viewpoints=[{id:'plaza',x:572,y:1450,r:60,title:'せとシーパレット',guide:'夕陽を眺める',range:530},{id:'lighthouse',x:855,y:393,r:64,title:'赤灯台・せとしるべ',guide:'灯台を眺める',range:690}];
@@ -1522,14 +1525,30 @@ function perspectiveDraw(){
  
 }
 
-function draw(){if(introOpen){drawScene(viewpoints[0]);return}if(endingOpen){drawScene(viewpoints[1]);return}if(scene){drawScene(scene);return;}perspectiveDraw();}
+function draw(){if(introOpen&&(prologueTime===null||prologueTime<8.7)){drawScene(viewpoints[0]);return}if(endingOpen){drawScene(viewpoints[1]);return}if(scene){drawScene(scene);return;}perspectiveDraw();}
 function snapshotViewTransition(){const f=el('viewFade');if(!f||!f.getContext)return;f.classList.remove('fade');f.width=C.width;f.height=C.height;const g=f.getContext('2d');g.drawImage(C,0,0);void f.offsetWidth;f.classList.add('fade')}
 function nearView(){return viewpoints.find(v=>Math.hypot(player.x-v.x,player.y-v.y)<v.r)||null;}
 function openView(v){if(active||scene||introOpen||endingOpen)return;snapshotViewTransition();scene=v;sceneTime=0;sceneAnimBase=time;waitingForNight=false;el('waitNight').hidden=time>=440;el('waitNight').textContent='夜まで眺める';sceneLatch=v.id;route=[];keys={};held={};el('sceneTitle').textContent=v.title;el('scenePanel').classList.add('show');el('viewTrigger').classList.remove('show');el('frame').classList.add('cinematic');if(v.id==='lighthouse'){visited.add('light');finished=true;el('progress').textContent='✦ 出会い '+visited.size}}
 function closeView(skipEnding=false){if(!scene)return;const light=scene.id==='lighthouse';if(!skipEnding)snapshotViewTransition();scene=null;waitingForNight=false;el('scenePanel').classList.remove('show');el('frame').classList.remove('cinematic');keys={};held={};route=[];follow();if(light&&!skipEnding&&!endingSeen)showEnding()}
 function updateView(){const v=nearView();if(!v){sceneLatch=null;el('viewTrigger').classList.remove('show');return;}if(active){el('viewTrigger').classList.remove('show');return;}el('viewTrigger').textContent=v.id==='plaza'?'夕陽を眺める':'灯台を眺める';el('viewTrigger').classList.add('show');if(sceneLatch!==v.id)openView(v)}
 function clearInput(){keys={};held={};route=[]}
-function startWalk(){introOpen=false;cardTime=0;clearInput();el('introCard').classList.remove('show');el('frame').classList.remove('story-mode')}
+const prologueLines=['あの日の夕陽を、まりにも見てほしい。','あの日の夕陽を、まりと一緒に見たい。'];
+function introEase(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function startWalk(){if(!introOpen||prologueTime!==null)return;clearInput();prologueTime=0;el('startWalk').disabled=true;const p=el('prologue');p.style.opacity='0';p.setAttribute('aria-hidden','false');p.classList.add('show');el('prologueLine').textContent='';el('prologueLine').style.opacity='0';el('skipPrologue').style.opacity='0';el('skipPrologue').disabled=false}
+function resetPrologue(){prologueTime=null;const p=el('prologue');p.classList.remove('show');p.setAttribute('aria-hidden','true');p.style.opacity='0';el('prologueLine').textContent='';el('startWalk').disabled=false}
+function finishPrologue(){resetPrologue();introOpen=false;cardTime=0;sceneTime=0;clearInput();el('introCard').classList.remove('show');el('frame').classList.remove('story-mode')}
+function skipPrologue(){if(prologueTime!==null&&prologueTime<8.7){prologueTime=8.7;clearInput();updatePrologue(0)}}
+function updatePrologue(dt){
+ prologueTime+=dt/1000;const t=prologueTime,p=el('prologue'),line=el('prologueLine'),skip=el('skipPrologue');
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ if(t>=10.5){finishPrologue();return}
+ if(t>=1.1)el('introCard').classList.remove('show');
+ p.style.opacity=String(t<1.1?(reduced?1:introEase(t/1.1)):t>=8.7?(reduced?0:1-introEase((t-8.7)/1.8)):1);
+ const start=t<4.85?1.2:4.95,idx=t<4.85?0:1,local=t-start,opacity=local<0?0:local<.65?introEase(local/.65):local<2.95?1:1-introEase((local-2.95)/.7);
+ if(t>=8.7){line.style.opacity='0';skip.style.opacity='0';skip.disabled=true;return}
+ if(line.textContent!==prologueLines[idx])line.textContent=prologueLines[idx];
+ line.style.opacity=String(reduced?(opacity>.1?1:0):opacity);skip.style.opacity=String(introEase((t-1.1)/.6)*.82);
+}
 function showEnding(){endingSeen=true;endingOpen=true;sceneAnimBase+=sceneTime;sceneTime=0;cardTime=0;clearInput();el('endingCard').classList.add('show');el('frame').classList.add('story-mode')}
 function continueWalk(){snapshotViewTransition();endingOpen=false;clearInput();el('endingCard').classList.remove('show');el('frame').classList.remove('story-mode')}
 function nearActors(){
@@ -1560,7 +1579,7 @@ function showLine(){const line=active.lines[dialogIndex];el('speaker').textConte
 function setProgress(){el('progress').textContent='✦ 出会い '+visited.size}
 function advance(){if(!active)return;if(++dialogIndex>=active.lines.length){active=null;petting=null;el('dialogue').classList.remove('show')}else showLine()}
 function stand(){if(!seated)return;seated=null;player.step=0;route=[]}
-function interact(){if(introOpen){startWalk();return}if(endingOpen){continueWalk();return}if(photoOpen){closePhoto();return}if(scene){closeView();return;}route=[];if(active){advance();return}if(seated){stand();return}let n=closest();if(!n){const v=nearView();if(v)openView(v);return;}
+function interact(){if(introOpen){if(prologueTime!==null)skipPrologue();else startWalk();return}if(endingOpen){continueWalk();return}if(photoOpen){closePhoto();return}if(scene){closeView();return;}route=[];if(active){advance();return}if(seated){stand();return}let n=closest();if(!n){const v=nearView();if(v)openView(v);return;}
  if(n.action==='sit'){if(walkable(n.x,n.y)){Object.assign(player,{x:n.x,y:n.y,face:'up',step:0});seated=n.bench;}return}
  const count=talkCounts.get(n.id)||0;talkCounts.set(n.id,count+1);
  active={...n,lines:count&&n.again?n.again:n.lines};dialogIndex=0;visited.add(n.id);setProgress();
@@ -1570,7 +1589,7 @@ function interact(){if(introOpen){startWalk();return}if(endingOpen){continueWalk
 function updateClock(){const mins=17*60+10+Math.floor(Math.min(85,time*85/440));const mode=time>=390?'NIGHT':time>=220?'DUSK':'SUNSET';el('clock').textContent=Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')+' · '+mode;}
 function update(dt){
  if(photoOpen)return;
- if(introOpen||endingOpen){cardTime+=dt/1000;sceneTime=cardTime;return;}
+ if(introOpen||endingOpen){cardTime+=dt/1000;sceneTime=cardTime;if(introOpen&&prologueTime!==null)updatePrologue(dt);return;}
  if(scene){sceneTime+=dt/1000;time+=dt/1000*(waitingForNight?14:1);if(waitingForNight&&time>=440){waitingForNight=false;el('waitNight').hidden=true}updateClock();return;}
  time+=dt/1000;let speed=dt*.145,dx=(keys.right||held.right?1:0)-(keys.left||held.left?1:0),dy=(keys.down||held.down?1:0)-(keys.up||held.up?1:0);
  if(seated&&(dx||dy||route.length)){const pending=route;stand();route=pending;}
@@ -1604,8 +1623,8 @@ function takePhoto(){
 }
 function closePhoto(){photoOpen=false;el('photoModal').classList.remove('show');keys={};held={}}
 el('photo').addEventListener('click',takePhoto);el('photoBack').addEventListener('click',closePhoto);
-function resetWalk(){Object.assign(player,spawn,{face:'up',step:0});time=0;sceneTime=0;sceneAnimBase=0;cardTime=0;clearInput();active=null;petting=null;seated=null;talkCounts.clear();finished=false;closePhoto();closeView(true);sceneLatch=null;endingOpen=false;endingSeen=false;introOpen=true;el('endingCard').classList.remove('show');el('introCard').classList.add('show');el('frame').classList.add('story-mode');el('viewTrigger').classList.remove('show');visited.clear();el('dialogue').classList.remove('show');setProgress();updateClock();follow()}
-el('reset').addEventListener('click',resetWalk);el('startWalk').addEventListener('click',startWalk);el('continueWalk').addEventListener('click',continueWalk);el('titleBack').addEventListener('click',resetWalk);
+function resetWalk(){resetPrologue();Object.assign(player,spawn,{face:'up',step:0});time=0;sceneTime=0;sceneAnimBase=0;cardTime=0;clearInput();active=null;petting=null;seated=null;talkCounts.clear();finished=false;closePhoto();closeView(true);sceneLatch=null;endingOpen=false;endingSeen=false;introOpen=true;el('endingCard').classList.remove('show');el('introCard').classList.add('show');el('frame').classList.add('story-mode');el('viewTrigger').classList.remove('show');visited.clear();el('dialogue').classList.remove('show');setProgress();updateClock();follow()}
+el('reset').addEventListener('click',resetWalk);el('startWalk').addEventListener('click',startWalk);el('skipPrologue').addEventListener('click',skipPrologue);el('continueWalk').addEventListener('click',continueWalk);el('titleBack').addEventListener('click',resetWalk);
 // Original procedural ambience and sparse, freely composed music. No external audio assets.
 function audioNote(midi,at,duration,volume){
  if(!audio||!musicGain)return;const o=audio.createOscillator(),g=audio.createGain(),o2=audio.createOscillator(),g2=audio.createGain(),f=440*Math.pow(2,(midi-69)/12);
