@@ -1,126 +1,203 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17283e"><title>サンポート散歩</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,'Hiragino Kaku Gothic ProN',Meiryo,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101c2d;color:#f9ecdd;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}header{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:clamp(17px,3vw,23px);letter-spacing:.035em}header small{display:block;color:#b8c9d5;font-size:11px;margin-top:3px}.chip{background:#294356;padding:9px 12px;border:1px solid #50677a;border-radius:14px;font-size:12px;white-space:nowrap}.frame{position:relative;width:min(960px,100%);border:4px solid #476176;border-radius:13px;overflow:hidden;box-shadow:0 20px 65px #020a1599;background:#102235}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.tip{width:min(960px,100%);font-size:12px;color:#b7ccd6;line-height:1.7}.tips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tips kbd{background:#253d52;border:1px solid #557088;border-bottom-width:3px;border-radius:5px;padding:2px 5px;color:#f5e8cf}button{color:#fff4db;background:#294b5e;border:1px solid #7193a4;border-radius:12px;padding:10px;cursor:pointer;font-weight:bold}button:active{background:#557e8a}.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.hud span{background:#0b2135d9;border:1px solid #a3b7b4aa;padding:7px 10px;font-size:12px;border-radius:9px}.dialogue{position:absolute;left:3%;right:3%;bottom:3%;background:#132b44f2;border:3px solid #e0b89f;border-radius:10px;padding:13px 17px;box-shadow:0 8px 30px #0009;display:none;line-height:1.65;min-height:125px}.dialogue.show{display:block}.speaker{color:#ffcf93;font-weight:800;margin-bottom:4px}.dialogue p{margin:0 0 7px;font-size:clamp(13px,2.3vw,17px)}.dlgBottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a9c0cd}.dlgBottom button{padding:6px 13px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(960px,100%)}.dpad{display:grid;grid-template-columns:repeat(3,53px);grid-template-rows:repeat(2,43px);gap:4px;touch-action:none}.dpad button{padding:5px;font-size:20px;user-select:none;touch-action:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.interact{min-width:115px;min-height:74px;background:#935d59;border-color:#f1bea7}.actions{display:flex;flex-direction:column;gap:6px;align-items:end}.small{font-size:11px;color:#a9becc;text-align:right}.toolbar{display:flex;gap:6px}.toolbar button{font-size:11px;padding:7px 9px}.credits{font-size:11px;color:#8aa2b5;text-align:center} @media(min-width:800px){.controls{display:none}} @media(max-width:480px){body{padding:6px;gap:5px}.frame{border-width:2px}header{padding:4px}.hud{left:5px;top:5px}.hud span{font-size:10px;padding:4px 6px}.dialogue{bottom:2%;min-height:110px;padding:8px 10px}.dialogue p{font-size:12px}.tips{font-size:10px}.credits{font-size:9px}}
+:root{color-scheme:dark;font-family:system-ui,-apple-system,'Hiragino Kaku Gothic ProN',Meiryo,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101c2d;color:#f9ecdd;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}header{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:clamp(17px,3vw,23px);letter-spacing:.035em}header small{display:block;color:#b8c9d5;font-size:11px;margin-top:3px}.chip{background:#294356;padding:9px 12px;border:1px solid #50677a;border-radius:14px;font-size:12px;white-space:nowrap}.frame{position:relative;width:min(960px,100%);border:4px solid #476176;border-radius:13px;overflow:hidden;box-shadow:0 20px 65px #020a1599;background:#102235}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.tip{width:min(960px,100%);font-size:12px;color:#b7ccd6;line-height:1.7}.tips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tips kbd{background:#253d52;border:1px solid #557088;border-bottom-width:3px;border-radius:5px;padding:2px 5px;color:#f5e8cf}button{color:#fff4db;background:#294b5e;border:1px solid #7193a4;border-radius:12px;padding:10px;cursor:pointer;font-weight:bold}button:active{background:#557e8a}.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.hud span{background:#0b2135d9;border:1px solid #a3b7b4aa;padding:7px 10px;font-size:12px;border-radius:9px}.dialogue{position:absolute;left:3%;right:3%;bottom:3%;background:#132b44f2;border:3px solid #e0b89f;border-radius:10px;padding:13px 17px;box-shadow:0 8px 30px #0009;display:none;line-height:1.65;min-height:125px}.dialogue.show{display:block}.speaker{color:#ffcf93;font-weight:800;margin-bottom:4px}.dialogue p{margin:0 0 7px;font-size:clamp(13px,2.3vw,17px)}.dlgBottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a9c0cd}.dlgBottom button{padding:6px 13px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(960px,100%)}.dpad{display:grid;grid-template-columns:repeat(3,53px);grid-template-rows:repeat(2,43px);gap:4px;touch-action:none}.dpad button{padding:5px;font-size:20px;user-select:none;touch-action:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.interact{min-width:115px;min-height:74px;background:#935d59;border-color:#f1bea7}.actions{display:flex;flex-direction:column;gap:6px;align-items:end}.small{font-size:11px;color:#a9becc;text-align:right}.toolbar{display:flex;gap:6px}.toolbar button{font-size:11px;padding:7px 9px}.credits{font-size:11px;color:#8aa2b5;text-align:center} @media(min-width:800px) and (pointer:fine){.controls{display:none}} @media(max-width:480px){body{padding:6px;gap:5px}.frame{border-width:2px}header{padding:4px}.hud{left:5px;top:5px}.hud span{font-size:10px;padding:4px 6px}.dialogue{bottom:2%;min-height:110px;padding:8px 10px}.dialogue p{font-size:12px}.tips{font-size:10px}.credits{font-size:9px}}
+@media (max-width:650px) and (orientation:portrait){body{justify-content:flex-start;padding-top:8px}.frame{width:min(100%,480px)}.tip .tips>span:first-child{display:none}.dialogue p{font-size:15px}.dialogue{min-height:125px}.controls{max-width:480px;flex:none}.hud span{font-size:11px}.credits{font-size:10px}}
 </style></head><body>
 <header><div><b>🌊 サンポート散歩</b><small>瀬戸内の夕暮れを、ゆっくり歩こう。</small></div><div class="chip" id="clock">17:10 · SUNSET</div></header>
 <div class="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た架空のピクセルワールド · v0.2</div>
+<div class="credits">高松・サンポートから着想を得た架空のピクセルワールド · v0.3</div>
 <script>
-(()=>{'use strict';
-const C=document.querySelector('#game'),ctx=C.getContext('2d');ctx.imageSmoothingEnabled=false;
-const W=960,H=576,T=24;let player={x:130,y:500,face:1,step:0},keys={},held={},last=0,time=0,visited=new Set(),active=null,dialogIndex=0,finished=false,sound=false,audio=null;let stars=[];for(let i=0;i<52;i++)stars.push({x:(i*179+23)%960,y:(i*71+17)%230});
+(()=>{
+'use strict';
+const C=document.querySelector('#game'),ctx=C.getContext('2d');
+const W=3200,H=2400, CELL=20, cols=W/CELL,rows=H/CELL;
 const el=id=>document.getElementById(id);
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function poly(pts,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fill()}
-function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function text(s,x,y,color='#fff4d6',size=13){ctx.font=`bold ${size}px monospace`;ctx.fillStyle='#132438';ctx.fillText(s,x+2,y+2);ctx.fillStyle=color;ctx.fillText(s,x,y)}
-function lerp(a,b,t){return a+(b-a)*t}function mix(a,b,t){let x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),z=n=>Math.round(lerp((x>>n)&255,(y>>n)&255,t));return `rgb(${z(16)},${z(8)},${z(0)})`}
-// A handmade, stylized Sunport world. The sea is north; the seaside promenade spans center.
-const things=[
-{id:'cat',x:160,y:377,emoji:'🐈',name:'海辺のねこ',lines:['にゃあ。ここは風が気持ちいいね。','急いで歩かなくても大丈夫。海はいつでもここにあるよ。','……にゃ。']},
-{id:'vendor',x:300,y:471,emoji:'🍜',name:'うどん屋さん',lines:['いらっしゃい！ お散歩の途中かな？','うどんは、あったかいのも冷たいのもおいしいよ。','おいしいものって、だれかに話したくなるよね。']},
-{id:'bench',x:532,y:355,emoji:'🪑',name:'海を見ている人',lines:['今日の夕焼け、きれいだね。','同じ景色でも、見る人によって思い出が違うんだって。','しばらく座って、波の音を聞いていこう。']},
-{id:'light',x:744,y:143,emoji:'💡',name:'赤い灯台・せとしるべ',lines:['赤い灯台のところまで来た。','夕日が海に落ちて、風が少しだけ冷たくなった。','ここまで歩いてきた道も、ちゃんと今日の思い出だ。','またいつか、ここへ来よう。']}
+const spawn={x:1580,y:2220},player={...spawn,face:'down',step:0};
+let keys={},held={},route=[],time=0,last=0,visited=new Set(),active=null,dialogIndex=0,finished=false,sound=false,audio=null;
+let camera={x:0,y:0,w:960,h:576,zoom:1};
+const areas=[
+ {x:40,y:1000,w:3120,h:1360},
+ {x:2510,y:178,w:180,h:880},
+ {x:2440,y:110,w:320,h:155}
 ];
-// Map v0.2: shoreline, seaside plaza, and the long Tamamo breakwater.
-const land=[{x:24,y:300,w:912,h:252},{x:690,y:102,w:108,h:220},{x:660,y:52,w:168,h:90}];
-const solid=[{x:222,y:383,w:144,h:62},{x:716,y:67,w:56,h:54},{x:472,y:321,w:54,h:18},{x:56,y:468,w:34,h:40},{x:842,y:446,w:40,h:40},{x:405,y:482,w:36,h:36}];
-function inRect(x,y,r,m=0){return x>=r.x+m&&x<=r.x+r.w-m&&y>=r.y+m&&y<=r.y+r.h-m}
-function landAt(x,y){return land.some(r=>inRect(x,y,r))}
-function walkable(x,y){return [[-7,0],[7,0],[0,-7],[0,7]].every(([a,b])=>landAt(x+a,y+b))&&!solid.some(r=>inRect(x,y,r,-7))}
-function sky(){
-  let t=Math.min(1,time/210);
-  rect(0,0,W,H,mix('#418c9b','#244966',t));
-  for(let i=0;i<135;i++){
-    let x=(i*149+Math.floor(time*4))%W,y=(i*47+18)%H;
-    rect(x,y,12+(i%5)*7,2,mix('#79b7bc','#547896',t));
-    if(i%4===0)rect(x+8,y+5,9,1,mix('#b7cebe','#788da4',t));
-  }
-  // Islands in the distance, top edge of this stylized overhead view.
-  poly([[0,15],[34,12],[34,5],[92,5],[92,12],[142,12],[166,24],[143,34],[0,34]],mix('#718f88','#3d536d',t));
-  poly([[10,8],[60,0],[150,6],[178,30],[105,29],[58,35],[0,29]],mix('#66877f','#394e65',t));
-  // Warm light scattered on the western water.
-  for(let i=0;i<34;i++){let y=50+i*7,x=170+Math.sin(i*1.9+time*.035)*38+i*2;rect(x,y,Math.max(9,76-i*1.4),2, `rgba(255,211,156,${.32*(1-t)})`)}
+const buildings=[
+ {x:860,y:2165,w:610,h:135,ht:122,type:'station',name:'高松駅',roof:'#688695',wall:'#b3c6c6',trim:'#466b80'},
+ {x:650,y:1820,w:380,h:155,ht:114,type:'cafe',name:'喫茶 しおかぜ',roof:'#9b7363',wall:'#d3b394',trim:'#6c655b'},
+ {x:2070,y:1810,w:390,h:155,ht:126,type:'udon',name:'さぬき うどん',roof:'#a65c56',wall:'#d1aa86',trim:'#6d554e'},
+ {x:270,y:1540,w:370,h:140,ht:154,type:'city',name:'',roof:'#7e8f9e',wall:'#aebec0',trim:'#657c8d'},
+ {x:2550,y:1610,w:420,h:165,ht:148,type:'city',name:'',roof:'#a39a89',wall:'#cabda5',trim:'#7a8588'},
+ {x:1800,y:1310,w:300,h:125,ht:82,type:'kiosk',name:'港の売店',roof:'#6c9388',wall:'#bfd0b1',trim:'#5d7d75'},
+ {x:400,y:1180,w:410,h:140,ht:128,type:'city',name:'',roof:'#708b97',wall:'#c0ccd0',trim:'#687c86'},
+ {x:2535,y:139,w:130,h:80,ht:122,type:'light',name:'',roof:'#8e4550',wall:'#b84852',trim:'#663c50'}
+];
+const parks=[
+ {x:1120,y:1420,w:440,h:288},
+ {x:1730,y:1480,w:290,h:220},
+ {x:130,y:1800,w:350,h:430},
+ {x:2700,y:1850,w:340,h:320},
+ {x:865,y:1065,w:525,h:230}
+];
+const trees=[];
+for(const p of parks)for(let j=0;j<2;j++)for(let i=0;i<3;i++)trees.push({x:p.x+52+i*(p.w-105)/2,y:p.y+54+j*(p.h-110),type:'tree'});
+for(let x=300;x<3000;x+=290)trees.push({x,y:1995,type:'tree'});
+const benches=[{x:1490,y:1110},{x:1600,y:1110},{x:1420,y:1614},{x:1890,y:1660},{x:1280,y:1240},{x:2380,y:1120}];
+const lamps=[];
+for(let x=90;x<3150;x+=180)lamps.push({x,y:1020});
+for(let y=320;y<1000;y+=155){lamps.push({x:2527,y},{x:2675,y:y+55})}
+const npcs=[
+ {id:'cat',x:1360,y:1570,name:'海辺のねこ',lines:['にゃあ。ここは風が気持ちいいね。','急いで歩かなくても大丈夫。海はいつでもここにあるよ。','……にゃ。']},
+ {id:'vendor',x:2230,y:1990,name:'うどん屋さん',lines:['いらっしゃい！ お散歩の途中かな？','うどんは、あったかいのも冷たいのもおいしいよ。','おいしいものって、だれかに話したくなるよね。']},
+ {id:'bench',x:1550,y:1160,name:'海を見ている人',lines:['今日の夕焼け、きれいだね。','同じ景色でも、見る人によって思い出が違うんだって。','しばらく座って、波の音を聞いていこう。']},
+ {id:'light',x:2600,y:285,name:'赤い灯台・せとしるべ',lines:['赤い灯台のところまで来た。','夕日が海に落ちて、風が少しだけ冷たくなった。','ここまで歩いてきた道も、ちゃんと今日の思い出だ。','またいつか、ここへ来よう。']}
+];
+const solids=[...buildings.map(b=>({x:b.x,y:b.y,w:b.w,h:b.h})),...trees.map(t=>({x:t.x-10,y:t.y-9,w:20,h:22})),...benches.map(b=>({x:b.x-22,y:b.y-6,w:44,h:15}))];
+function inside(x,y,r,p=0){return x>=r.x+p&&x<=r.x+r.w-p&&y>=r.y+p&&y<=r.y+r.h-p}
+function landAt(x,y){return areas.some(r=>inside(x,y,r))}
+function walkable(x,y){return [[-9,0],[9,0],[0,-9],[0,9]].every(([dx,dy])=>landAt(x+dx,y+dy))&&!solids.some(r=>inside(x,y,r,-8))}
+function collide(x,y){let px=player.x,py=player.y;if(walkable(x,py))px=x;if(walkable(px,y))py=y;return{x:px,y:py}}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function mix(a,b,t){let x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),f=n=>Math.round(((x>>n)&255)*(1-t)+((y>>n)&255)*t);return 'rgb('+f(16)+','+f(8)+','+f(0)+')'}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function poly(pts,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)ctx.lineTo(...pts[i]);ctx.closePath();ctx.fill()}
+function oval(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
+function label(s,x,y,size=18,col='#fff1d9',align='center'){ctx.textAlign=align;ctx.font='bold '+size+'px sans-serif';ctx.fillStyle='#31444bcc';ctx.fillText(s,x+1,y+2);ctx.fillStyle=col;ctx.fillText(s,x,y)}
+function visible(x,y,w,h){return x+w>=camera.x-70&&x<=camera.x+camera.w+70&&y+h>=camera.y-70&&y<=camera.y+camera.h+70}
+function resize(){let portrait=window.innerWidth<=650&&window.innerHeight>window.innerWidth;
+ C.width=portrait?480:960;C.height=portrait?540:576;camera.zoom=portrait?1.08:1.12;
+ camera.w=C.width/camera.zoom;camera.h=C.height/camera.zoom;ctx.imageSmoothingEnabled=false;follow();}
+function follow(){camera.x=clamp(player.x-camera.w/2,0,W-camera.w);camera.y=clamp(player.y-camera.h*.54,0,H-camera.h)}
+window.addEventListener('resize',resize);
+function cityGround(){
+ const t=Math.min(1,time/260);
+ rect(0,0,W,H,mix('#4b8f9d','#2a4e6a',t));
+ // Long flecks of light move across the water.
+ for(let j=Math.max(0,Math.floor(camera.y/34));j<Math.min(71,Math.ceil((camera.y+camera.h)/34)+1);j++){
+   for(let i=Math.max(0,Math.floor(camera.x/86));i<Math.min(39,Math.ceil((camera.x+camera.w)/86)+1);i++){
+     let x=i*86+(j*31+i*11+time*4)%53,y=j*34+(i*7)%23;
+     rect(x,y,18+(i+j)%4*9,2,mix('#82b5b9','#65829b',t));if((i+j)%3===0)rect(x+13,y+6,11,1,'#bdcbbd77');
+   }
+ }
+ // Distant islands at the very top, softly coloured by the fading evening.
+ poly([[0,42],[80,12],[220,20],[330,8],[520,30],[650,63],[530,92],[190,83],[0,74]],mix('#668c87','#3a5267',t));
+ poly([[1100,24],[1300,10],[1420,39],[1610,20],[1770,64],[1700,90],[1270,85]],mix('#73918b','#475f75',t));
+ for(let k=0;k<80;k++){let y=105+k*10,x=380+Math.sin(k*1.53+time*.045)*100+k*1.7;if(visible(x,y,160,6))rect(x,y,30+(k%7)*13,2,'rgba(255,203,135,'+(.23*(1-t))+')')}
+ // Land and stone promenade.
+ for(const r of areas){rect(r.x,r.y+7,r.w,r.h,'#7b8b8b');rect(r.x,r.y,r.w,r.h,'#ccbea8')}
+ rect(40,1000,2470,12,'#ecdfc8');rect(2690,1000,470,12,'#ecdfc8');
+ rect(50,1040,3100,235,'#cfbfac');
+ for(let y=Math.max(1048,Math.floor(camera.y/36)*36);y<1270&&y<camera.y+camera.h+36;y+=36)rect(50,y,3100,1,'#ac9d8c');
+ for(let x=Math.max(50,Math.floor(camera.x/48)*48);x<3150&&x<camera.x+camera.w+48;x+=48)rect(x,1040,1,235,'#b1a694');
+ // Main axis leading north, narrower streets provide alternate loops.
+ rect(40,1760,3120,218,'#a6a9a1');rect(1390,1240,380,1120,'#c1b9a7');
+ rect(40,1370,3120,100,'#b0b3a5');rect(40,2265,3120,85,'#b1b0a5');
+ for(let x=80;x<3150;x+=84)rect(x,1864,42,3,'#e1d7bd');
+ for(let y=1500;y<2350;y+=60)rect(1578,y,3,26,'#dfd2bc');
+ // Crosswalk leading to the seaside.
+ for(let i=0;i<13;i++){rect(1399+i*27,1767,14,103,'#e5dcc8');rect(1399+i*27,1881,14,89,'#e5dcc8')}
+ for(let i=0;i<10;i++)rect(1405+i*35,1380,18,79,'#e6ddc8');
+ for(const p of parks){rect(p.x,p.y,p.w,p.h,'#83a38a');rect(p.x+7,p.y+7,p.w-14,p.h-14,'#91aa8e');rect(p.x+p.w*.44,p.y,Math.max(34,p.w*.13),p.h,'#cabb9f');for(let i=0;i<22;i++){let x=p.x+12+(i*71)%(p.w-30),y=p.y+12+(i*43)%(p.h-30);rect(x,y,4,2,'#b2bf94')}}
+ // Tile grid in central pedestrian plaza.
+ for(let y=1280;y<1720;y+=40)rect(1410,y,345,1,'#ae9e89');
+ for(let x=1410;x<1770;x+=48)rect(x,1275,1,450,'#ae9e89');
+ // Pier surface is visually elevated; keep the same edges used by collision.
+ rect(2510,255,180,745,'#b2a28f');rect(2522,255,156,745,'#d1bd9c');
+ for(let y=260;y<1000;y+=16)if(visible(2520,y,160,16)){rect(2522,y,156,2,'#af9b80');rect(y%32===4?2591:2635,y,1,16,'#b6a289')}
+ rect(2510,265,6,735,'#e9dfc8');rect(2684,265,6,735,'#e9dfc8');
+ // Railings leave a clear opening from the promenade onto the pier.
+ for(let x=50;x<2505;x+=32)if(visible(x,980,32,30)){rect(x,992,24,4,'#e9e2d1');rect(x,988,4,22,'#647f87')}
+ for(let x=2705;x<3150;x+=32)if(visible(x,980,32,30)){rect(x,992,24,4,'#e9e2d1');rect(x,988,4,22,'#647f87')}
+ for(let y=270;y<1000;y+=30)if(visible(2495,y,210,35)){rect(2509,y,4,22,'#627c84');rect(2686,y,4,22,'#627c84');rect(2506,y,9,4,'#e6d9c2');rect(2683,y,9,4,'#e6d9c2')}
+ rect(2440,110,320,7,'#eee0c5');rect(2440,110,6,149,'#eee0c5');rect(2754,110,6,149,'#eee0c5');
+ // Simple directional signs painted on the walking surface.
+ label('サンポート ↑',1580,2110,23,'#f5eee0');
+ label('海へ ↑',1580,1510,20,'#f6eee0');
+ label('せとシーパレット',1128,1320,22);
+ label('玉藻防波堤 →',2280,1208,20);
 }
-function sea(){
-  // A small ferry in the harbor, outside the walkable map.
-  rect(854,170,76,26,'#2e526b');rect(847,162,82,27,'#e2ddd1');
-  poly([[929,162],[946,175],[929,189]],'#e2ddd1');
-  rect(857,166,37,18,'#b4cad1');rect(861,163,28,24,'#eae6d6');
-  for(let x=859;x<921;x+=12)rect(x,165,5,5,'#57778c');
-  rect(842,169,7,13,'#c0d0d1');
+function building(b){
+ const {x,y,w,h,ht,roof,wall,trim,type,name}=b,bottom=y+h,top=y-ht;
+ if(type==='light'){
+   oval(x+w/2,bottom+4,67,15,'#324b5c55');rect(x+9,y+20,w-18,60,'#9b7e79');rect(x+22,top+25,w-44,bottom-top-40,'#a73e49');
+   rect(x+39,top+26,16,bottom-top-40,'#d9796b');rect(x+80,top+26,14,bottom-top-40,'#8e3849');
+   for(let j=top+44;j<bottom-22;j+=28)rect(x+23,j,w-46,3,'#7e3947');
+   rect(x+15,top+9,w-30,24,'#eb9c87');rect(x+12,top+2,w-24,10,'#754251');rect(x+48,top-9,35,11,'#526273');rect(x+52,bottom-41,25,29,'#633c4d');
+   if(time>65){oval(x+w/2,top+22,65,30,'rgba(255,177,117,'+Math.min(.3,(time-65)/240)+')');rect(x+22,top+16,w-44,9,'#ffd494')}
+   return;
+ }
+ // Roof above the rear wall and a visible front facade give the 3/4 view.
+ poly([[x+20,bottom],[x+w+42,bottom],[x+w+62,bottom+23],[x+30,bottom+23]],'#52666b35');
+ rect(x,y,w,h,wall);
+ poly([[x+w,y],[x+w+22,y-16],[x+w+22,bottom-15],[x+w,bottom]],trim);
+ rect(x,y-ht*.52,w,ht*.52+8,trim);
+ poly([[x-10,y-ht*.56],[x+20,top],[x+w+26,top],[x+w+34,y-ht*.56]],roof);
+ rect(x-10,y-ht*.56,w+44,9,trim);
+ for(let px=x+38;px<x+w-22;px+=83){
+   rect(px,y+24,53,43,'#526b79');rect(px+5,y+28,43,31,'#95b2bb');rect(px+26,y+29,3,31,'#d0d6cf');rect(px+4,y+61,47,5,'#e0cdb0');
+ }
+ const doorx=x+w/2-25;rect(doorx,bottom-50,50,50,trim);rect(doorx+5,bottom-46,40,29,'#9db4b7');rect(doorx+23,bottom-45,3,45,'#646a68');
+ if(type==='cafe'||type==='udon'||type==='kiosk'){
+   rect(x+9,y+7,w-18,15,'#eed6b6');for(let i=x+9;i<x+w-18;i+=32)rect(i,y+7,15,15,roof);
+   rect(x+w*.11,y-25,w*.78,31,trim);
+ }
+ if(name)label(name,x+w/2,(type==='station'?y-12:y-5),type==='station'?25:19);
 }
-function tree(x,y){rect(x-12,y+10,30,7,'#526b68');rect(x-3,y,8,22,'#796b59');rect(x-18,y-12,36,24,'#537e6c');rect(x-13,y-22,25,34,'#679686');rect(x-9,y-21,18,11,'#83aa91');rect(x-15,y-6,5,6,'#83aa91')}
-function bench(x,y){rect(x,y,54,6,'#8a6751');rect(x+2,y+8,50,8,'#b88c69');rect(x+5,y+16,5,5,'#64696b');rect(x+44,y+16,5,5,'#64696b')}
-function lamp(x,y){rect(x,y,4,22,'#536574');rect(x-4,y,12,4,'#e7c88f');if(time>80)circle(x+2,y+2,10,`rgba(255,215,151,${Math.min(.24,time/600)})`)}
-function pavement(){
-  // Draw joined land shapes before drawing boundary edges.
-  for(const r of land)rect(r.x,r.y,r.w,r.h,'#c9baa2');
-  rect(24,295,666-24,8,'#ecdecc');rect(798,295,138,8,'#ecdecc');
-  rect(24,300,7,252,'#9e958d');rect(929,300,7,252,'#9e958d');
-  for(let x=36;x<934;x+=40)rect(x,304,1,246,'#b6a997');
-  for(let y=319;y<552;y+=32)rect(31,y,898,1,'#b6a997');
-  // Green pocket parks and plaza paths.
-  rect(36,457,112,82,'#87a28b');rect(393,472,108,66,'#87a28b');rect(821,432,99,105,'#87a28b');
-  for(let i=0;i<38;i++){let x=(i*43)%98,y=(i*23)%55;rect(42+x,465+y,3,2,'#9eb29a');rect(821+x,440+y,3,2,'#9eb29a')}
-  rect(200,372,183,90,'#b6a18f');rect(214,382,160,67,'#77625e');rect(222,383,144,58,'#ac7b6d');
-  rect(216,378,156,24,'#daae88');for(let x=222;x<367;x+=24)rect(x,378,11,24,'#a7655b');
-  rect(243,409,101,29,'#50646a');rect(251,416,32,13,'#e4c29c');rect(298,411,34,20,'#dfba90');
-  text('さぬき うどん',238,376,'#fff2cd',15);
-  tree(73,488);tree(862,466);tree(423,500);
-  bench(472,321);bench(557,321);
-  for(let x of [58,208,425,625,850])lamp(x,306);
-  // Seaside railings, interrupted by the pier entrance.
-  for(let x=32;x<682;x+=28){rect(x,296,20,3,'#ebe3cf');rect(x,292,3,9,'#73858a')}
-  for(let x=810;x<932;x+=28){rect(x,296,20,3,'#ebe3cf');rect(x,292,3,9,'#73858a')}
-  // Wooden boardwalk and stone edge. Sea is on both sides.
-  rect(690,141,108,160,'#b8a38d');rect(700,142,88,158,'#cdb794');
-  for(let y=142;y<300;y+=12){rect(700,y,88,2,'#aa967f');if(y%24<12)rect(742,y,1,12,'#b7a18b')}
-  for(let y=142;y<300;y+=18){rect(690,y,5,12,'#6e8184');rect(793,y,5,12,'#6e8184')}
-  rect(690,142,3,158,'#f0dfc6');rect(795,142,3,158,'#f0dfc6');
-  lamp(697,188);lamp(789,246);
-  rect(660,52,168,6,'#e9d4bd');rect(660,52,5,90,'#e9d4bd');rect(823,52,5,90,'#e9d4bd');
-  rect(660,136,30,6,'#a4958d');rect(798,136,30,6,'#a4958d');
-  // Red glass lighthouse, layered silhouette viewed from above.
-  rect(709,114,70,9,'#8a7775');rect(716,74,56,44,'#8f4448');
-  rect(721,64,46,49,'#bd5555');rect(729,44,30,60,'#bf494e');rect(734,46,7,58,'#e07a6c');
-  rect(727,61,34,14,'#e6a092');rect(728,59,32,5,'#703f50');rect(724,40,40,7,'#713f51');
-  rect(738,34,12,6,'#3c5265');rect(735,80,5,18,'#e68a77');
-  if(time>65){circle(744,65,24,`rgba(255,169,111,${Math.min(.28,(time-65)/330)})`);rect(732,65,24,5,'#ffd08a')}
-  text('せとしるべ',671,90,'#fff0d2',11);
-  text('玉藻防波堤',805,217,'#f9e5c5',12);
-  text('せとシーパレット',52,347,'#fff0da',15);
-  text('SUNPORT TAKAMATSU',545,509,'#e7d6bb',15);
+function tree(t){const {x,y}=t;oval(x+8,y+10,24,10,'#526d6950');rect(x-5,y-38,10,48,'#7b6952');rect(x-27,y-61,54,32,'#658d75');rect(x-20,y-76,42,47,'#779b7c');rect(x-10,y-82,29,25,'#91ad89');rect(x-31,y-45,18,19,'#527c70');rect(x+18,y-47,17,18,'#597f71');rect(x-12,y-69,17,10,'#a0b78e')}
+function bench(b){const {x,y}=b;rect(x-27,y-13,54,10,'#987358');rect(x-25,y-2,50,12,'#ba9970');rect(x-22,y+10,5,7,'#66716c');rect(x+17,y+10,5,7,'#66716c')}
+function lamp(l){const{x,y}=l;rect(x-3,y-34,6,34,'#55737e');rect(x-8,y-39,16,8,'#efd3a3');if(time>60)oval(x,y-35,13,9,'rgba(255,225,154,.17)')}
+function sprite(x,y,coat,hair,isPlayer){
+ x=Math.round(x);y=Math.round(y);let a=isPlayer?Math.floor(player.step)%4:0,leg=a===1?3:a===3?-3:0;
+ oval(x,y+5,14,5,'#394e5d50');
+ rect(x-9,y-4+leg,7,8,'#394150');rect(x+2,y-4-leg,7,8,'#394150');
+ rect(x-12,y-29,24,25,coat);rect(x-13,y-27,5,19,'#e4b693');rect(x+8,y-27,5,19,'#e4b693');
+ rect(x-10,y-46,20,19,'#efc5a1');rect(x-12,y-50,24,11,hair);rect(x-13,y-44,5,15,hair);rect(x+8,y-44,5,15,hair);
+ if(!isPlayer||player.face!=='up'){rect(x-5,y-38,2,3,'#45414a');rect(x+4,y-38,2,3,'#45414a')}
+ else rect(x-10,y-42,20,14,hair);
 }
-function sprite(x,y,coat='#ca748b',hair='#533e43',walk=0){x=Math.round(x);y=Math.round(y);rect(x-8,y+9,20,5,'#52627255');rect(x-5,y+3,5,9,'#38445c');rect(x+3,y+3+walk,5,9-walk,'#38445c');rect(x-8,y-16,21,23,coat);rect(x-5,y-24,16,12,'#f4bf97');rect(x-7,y-29,20,9,hair);rect(x-8,y-22,5,9,hair);rect(x+10,y-23,4,13,hair);rect(x-12,y-13,4,13,'#f1b795');rect(x+13,y-12,4,12,'#f1b795');rect(x+2,y-18,2,2,'#493b42')}
-function npc(t){if(t.id==='cat'){rect(t.x-10,t.y-9,19,10,'#d6a47e');rect(t.x-13,t.y-15,7,7,'#d6a47e');rect(t.x+5,t.y-15,7,7,'#d6a47e');rect(t.x-7,t.y-17,5,5,'#d6a47e');rect(t.x+5,t.y-17,5,5,'#d6a47e');rect(t.x+10,t.y-6,11,4,'#d6a47e');rect(t.x-6,t.y-9,2,2,'#394455');rect(t.x+3,t.y-9,2,2,'#394455')}else if(t.id==='light'){}else sprite(t.x,t.y,t.id==='vendor'?'#d6af72':'#7291a5',t.id==='vendor'?'#57463c':'#d5b9a6')}
-function draw(){sky();sea();pavement();for(let t of [...things,{id:'player',x:player.x,y:player.y}].sort((a,b)=>a.y-b.y)){if(t.id==='player')sprite(player.x,player.y,'#c67191','#513a48',Math.floor(player.step)%2?2:0);else npc(t)} // player name
-rect(player.x-23,player.y-47,46,15,'#283e50d9');text('さんぽ',player.x-13,player.y-36,'#fff0d3',11);
-let near=closest();if(near&&!active){let x=near.x,y=near.y-42;rect(x-11,y-17,23,20,'#233c4e');text('!',x-4,y-3,'#ffe0a0',17)}if(finished){rect(630,16,307,48,'#203954dd');text('✦ 今日の散歩、ありがとう',643,46,'#ffddb1',16)}
-// cinematic drifting sunset tint
-if(time>170)rect(0,0,W,H,`rgba(23,31,63,${Math.min(.12,(time-170)/1300)})`)}
-function closest(){let best=null,d=1e4;for(let t of things){let dd=Math.hypot(player.x-t.x,player.y-t.y);if(dd<d){d=dd;best=t}}return d<80?best:null}
-function collision(x,y){let px=player.x,py=player.y;if(walkable(x,py))px=x;if(walkable(px,y))py=y;return{x:px,y:py}}
-function interact(){route=[];if(active){advance();return}let t=closest();if(!t)return;active=t;dialogIndex=0;visited.add(t.id);el('progress').textContent=`✦ 出会い ${visited.size} / 4`;el('dialogue').classList.add('show');showLine();if(t.id==='light')finished=true}
+function drawNPC(n){if(n.id==='cat'){oval(n.x,n.y+3,11,4,'#4d655c55');rect(n.x-9,n.y-11,20,12,'#d2a17a');rect(n.x-9,n.y-18,5,9,'#d2a17a');rect(n.x+6,n.y-18,5,9,'#d2a17a');rect(n.x+8,n.y-5,12,4,'#d2a17a');rect(n.x-5,n.y-8,2,2,'#344956');rect(n.x+4,n.y-8,2,2,'#344956')}else if(n.id!=='light')sprite(n.x,n.y,n.id==='vendor'?'#dab67d':'#6d8fa6',n.id==='vendor'?'#5c4640':'#d2baac',false)}
+function draw(){
+ follow();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);ctx.setTransform(camera.zoom,0,0,camera.zoom,-camera.x*camera.zoom,-camera.y*camera.zoom);
+ cityGround();
+ // Depth sort by the physical feet of each sprite rather than the roof.
+ let items=[];
+ for(const b of buildings)if(visible(b.x-15,b.y-b.ht-20,b.w+75,b.h+b.ht+50))items.push({z:b.y+b.h,draw:()=>building(b)});
+ for(const t of trees)if(visible(t.x-40,t.y-85,80,102))items.push({z:t.y,draw:()=>tree(t)});
+ for(const b of benches)if(visible(b.x-30,b.y-30,60,60))items.push({z:b.y+10,draw:()=>bench(b)});
+ for(const l of lamps)if(visible(l.x-15,l.y-50,30,60))items.push({z:l.y,draw:()=>lamp(l)});
+ for(const n of npcs)if(visible(n.x-20,n.y-50,40,60))items.push({z:n.y,draw:()=>drawNPC(n)});
+ items.push({z:player.y,draw:()=>sprite(player.x,player.y,'#bf748c','#523e4b',true)});
+ items.sort((a,b)=>a.z-b.z).forEach(i=>i.draw());
+ const n=closest();if(n&&!active){rect(n.x-10,n.y-65,22,20,'#314a5b');label('!',n.x+1,n.y-50,16,'#ffe0a0')}
+ if(route.length){let p=route.at(-1);oval(p.x,p.y,9,5,'#f7e5b5aa')}
+ ctx.setTransform(1,0,0,1,0,0);
+ if(time>90)rect(0,0,C.width,C.height,'rgba(39,36,74,'+Math.min(.22,(time-90)/950)+')');
+}
+function closest(){let n=null,d=82;for(const obj of npcs){let q=Math.hypot(player.x-obj.x,player.y-obj.y);if(q<d){d=q;n=obj}}return n}
 function showLine(){el('speaker').textContent=active.name;el('line').textContent=active.lines[dialogIndex];el('next').textContent=dialogIndex===active.lines.length-1?'とじる ✓':'つぎへ ▸'}
-function advance(){if(!active)return;dialogIndex++;if(dialogIndex>=active.lines.length){active=null;el('dialogue').classList.remove('show')}else showLine()}
-function update(dt){time+=dt*.014;let speed=dt*.16,dx=(keys.right||held.right?1:0)-(keys.left||held.left?1:0),dy=(keys.down||held.down?1:0)-(keys.up||held.up?1:0);if(!active&&(dx||dy)){route=[];let norm=Math.hypot(dx,dy);let dest=collision(player.x+dx/norm*speed,player.y+dy/norm*speed);player.x=dest.x;player.y=dest.y;player.step+=dt*.015;if(dx)player.face=dx}if(!active&&!dx&&!dy&&route.length){let p=route[0],ax=p.x-player.x,ay=p.y-player.y,d=Math.hypot(ax,ay);if(d<=speed){player.x=p.x;player.y=p.y;route.shift()}else{let dest=collision(player.x+ax/d*speed,player.y+ay/d*speed);if(Math.hypot(dest.x-player.x,dest.y-player.y)<.01)route=[];else{player.x=dest.x;player.y=dest.y;player.step+=dt*.015}}}let mins=Math.min(44,Math.floor(time/5));el('clock').textContent=`${mins<50?'17':'18'}:${String((10+mins)%60).padStart(2,'0')} · SUNSET`;let near=closest();el('hint').textContent=near?`💬 ${near.name} · E / はなす`:'🌊 海のそばを歩こう'}
+function advance(){if(!active)return;if(++dialogIndex>=active.lines.length){active=null;el('dialogue').classList.remove('show')}else showLine()}
+function interact(){route=[];if(active){advance();return}let n=closest();if(!n)return;active=n;dialogIndex=0;visited.add(n.id);el('progress').textContent='✦ 出会い '+visited.size+' / 4';el('dialogue').classList.add('show');showLine();if(n.id==='light')finished=true}
+function update(dt){
+ time+=dt/1000;let speed=dt*.145,dx=(keys.right||held.right?1:0)-(keys.left||held.left?1:0),dy=(keys.down||held.down?1:0)-(keys.up||held.up?1:0);
+ if(!active&&(dx||dy)){route=[];let norm=Math.hypot(dx,dy),p=collide(player.x+dx/norm*speed,player.y+dy/norm*speed);if(Math.hypot(player.x-p.x,player.y-p.y)>.01)player.step+=dt*.009;Object.assign(player,p);player.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}
+ else if(!active&&route.length){let p=route[0],x=p.x-player.x,y=p.y-player.y,d=Math.hypot(x,y);if(d<=speed){player.x=p.x;player.y=p.y;route.shift()}else{let q=collide(player.x+x/d*speed,player.y+y/d*speed);if(Math.hypot(player.x-q.x,player.y-q.y)<.01)route=[];else{Object.assign(player,q);player.step+=dt*.009;player.face=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up')}}}
+ let mins=17*60+10+Math.floor(Math.min(60,time/5));el('clock').textContent=Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')+(mins>=1080?' · DUSK':' · SUNSET');
+ const n=closest();el('hint').textContent=n?'💬 '+n.name+' · はなす':finished?'✦ 今日の散歩、ありがとう':player.y>1900?'高松駅前 · 海へ ↑':player.y>1370?'街の散歩道 · 海へ ↑':player.y>1000?'せとシーパレット · 灯台へ →':'玉藻防波堤 · せとしるべ ↑';
+}
+function cell(k){return{x:k%cols*CELL+CELL/2,y:Math.floor(k/cols)*CELL+CELL/2}}
+function nearest(x,y){let i=clamp(Math.floor(x/CELL),0,cols-1),j=clamp(Math.floor(y/CELL),0,rows-1);let best=-1,d=Infinity;for(let r=0;r<25;r++){for(let a=Math.max(0,i-r);a<=Math.min(cols-1,i+r);a++)for(let b=Math.max(0,j-r);b<=Math.min(rows-1,j+r);b++){if(Math.max(Math.abs(a-i),Math.abs(b-j))!==r)continue;let k=b*cols+a,p=cell(k),q=(p.x-x)**2+(p.y-y)**2;if(q<d&&walkable(p.x,p.y)){best=k;d=q}}if(best>=0&&r*CELL>Math.sqrt(d)+CELL)break}return best}
+function makeRoute(x,y){if(!landAt(x,y))return[];let start=nearest(player.x,player.y),goal=nearest(x,y);if(start<0||goal<0)return[];let prev=new Int32Array(cols*rows);prev.fill(-1);prev[start]=start;let q=[start];for(let h=0;h<q.length;h++){let k=q[h];if(k===goal)break;let i=k%cols,j=Math.floor(k/cols);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){let ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=cols||nj>=rows)continue;let n=nj*cols+ni,p=cell(n);if(prev[n]!==-1||!walkable(p.x,p.y))continue;prev[n]=k;q.push(n)}}if(prev[goal]<0)return[];let out=[];for(let k=goal;k!==start;k=prev[k])out.push(cell(k));out.push(cell(start));return out.reverse()}
+const mapping={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};
+window.addEventListener('keydown',e=>{if(mapping[e.key]){keys[mapping[e.key]]=true;e.preventDefault()}if(['e','E',' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)interact()}});
+window.addEventListener('keyup',e=>{if(mapping[e.key])keys[mapping[e.key]]=false});
+window.addEventListener('blur',()=>{keys={};held={};route=[]});
+for(const b of document.querySelectorAll('[data-dir]')){let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();route=[];held[d]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[d]=false)}
+C.addEventListener('pointerdown',e=>{if(active)return;const r=C.getBoundingClientRect(),x=camera.x+(e.clientX-r.left)/r.width*camera.w,y=camera.y+(e.clientY-r.top)/r.height*camera.h;route=makeRoute(x,y)});
+el('next').addEventListener('click',advance);el('talk').addEventListener('click',interact);
+el('reset').addEventListener('click',()=>{Object.assign(player,spawn,{face:'down',step:0});time=0;route=[];keys={};held={};active=null;finished=false;visited.clear();el('dialogue').classList.remove('show');el('progress').textContent='✦ 出会い 0 / 4';follow()});
+el('sound').addEventListener('click',()=>{sound=!sound;el('sound').textContent=sound?'♪ 音 ON':'♪ 音 OFF';if(sound){try{audio=new(window.AudioContext||window.webkitAudioContext)();let osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=174.61;gain.gain.value=.008;osc.connect(gain);gain.connect(audio.destination);osc.start()}catch(e){sound=false;el('sound').textContent='♪ 音 OFF'}}else if(audio){audio.close();audio=null}});
 function loop(ts){let dt=last?Math.min(40,ts-last):16;last=ts;update(dt);draw();requestAnimationFrame(loop)}
-window.addEventListener('keydown',e=>{let m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};if(m[e.key]){keys[m[e.key]]=true;e.preventDefault()}if(['e','E',' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)interact()}});window.addEventListener('keyup',e=>{let m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};if(m[e.key])keys[m[e.key]]=false});window.addEventListener('blur',()=>{keys={};held={}});
-for(let b of document.querySelectorAll('[data-dir]')){const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();held[d]=true;b.setPointerCapture(e.pointerId)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[d]=false)}
-// Tap-to-walk navigates via a small grid, so a finger can select the far end of the pier.
-let route=[];const CELL=12,cols=W/CELL,rows=H/CELL;
-function nearestCell(x,y){let best=null,d=Infinity;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let a=i*CELL+CELL/2,b=j*CELL+CELL/2;if(!walkable(a,b))continue;let q=(x-a)**2+(y-b)**2;if(q<d){d=q;best=j*cols+i}}return best}
-function center(k){return{x:k%cols*CELL+CELL/2,y:Math.floor(k/cols)*CELL+CELL/2}}
-function makeRoute(x,y){if(!landAt(x,y))return[];const start=nearestCell(player.x,player.y),goal=nearestCell(x,y);if(start===null||goal===null)return[];let prev=new Int32Array(cols*rows).fill(-1),queue=[start];prev[start]=start;
-for(let head=0;head<queue.length;head++){let k=queue[head];if(k===goal)break;let i=k%cols,j=Math.floor(k/cols);for(let [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){let ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=cols||nj>=rows)continue;let n=nj*cols+ni,p=center(n);if(prev[n]!==-1||!walkable(p.x,p.y))continue;prev[n]=k;queue.push(n)}}if(prev[goal]===-1)return[];let out=[];for(let k=goal;k!==start;k=prev[k])out.push(center(k));out.push(center(start));return out.reverse()}
-C.addEventListener('pointerdown',e=>{if(active)return;let r=C.getBoundingClientRect();route=makeRoute((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
-el('next').addEventListener('click',advance);el('talk').addEventListener('click',interact);el('reset').addEventListener('click',()=>{visited.clear();player={x:130,y:500,face:1,step:0};time=0;active=null;route=[];finished=false;el('dialogue').classList.remove('show');el('progress').textContent='✦ 出会い 0 / 4'});
-// Low-volume original generated ambient tone; browser audio requires direct tap/click.
-el('sound').addEventListener('click',()=>{sound=!sound;el('sound').textContent=sound?'♪ 音 ON':'♪ 音 OFF';if(sound){try{audio=new (window.AudioContext||window.webkitAudioContext)();let osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=174.61;gain.gain.value=.008;osc.connect(gain);gain.connect(audio.destination);osc.start();audio._osc=osc}catch(e){sound=false;el('sound').textContent='♪ 音 OFF'}}else if(audio){audio.close();audio=null}});
-requestAnimationFrame(loop);
+resize();requestAnimationFrame(loop);
 })();
 </script></body></html>
