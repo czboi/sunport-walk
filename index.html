@@ -9,7 +9,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.10</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.11</div>
 <script>
 (()=>{
 'use strict';
@@ -414,8 +414,8 @@ function drawOverview(){
 }
 // Experimental third-person perspective renderer. North stays forward so the D-pad
 // keeps the exact same world directions. The collision map remains the 2D world above.
-const lens={height:148,back:250,pitch:.25,near:22};
-function lensFrame(){lens.x=player.x;lens.y=player.y+lens.back;lens.f=C.height*.92;lens.cx=C.width/2;lens.cy=C.height*.5;lens.c=Math.cos(lens.pitch);lens.s=Math.sin(lens.pitch);lens.horizon=lens.cy-lens.f*lens.s/lens.c}
+const lens={height:285,back:300,pitch:.58,near:22};
+function lensFrame(){lens.x=player.x;lens.y=player.y+lens.back;lens.f=C.height*.74;lens.cx=C.width/2;lens.cy=C.height*.62;lens.c=Math.cos(lens.pitch);lens.s=Math.sin(lens.pitch);lens.horizon=lens.cy-lens.f*lens.s/lens.c}
 function depth3(p){const d=lens.y-p[1];return d*lens.c+(lens.height-p[2])*lens.s}
 function project3(x,y,z=0){const d=lens.y-y,depth=d*lens.c+(lens.height-z)*lens.s;if(depth<lens.near-.0001)return null;return{x:lens.cx+lens.f*(x-lens.x)/depth,y:lens.cy-lens.f*(d*lens.s+(z-lens.height)*lens.c)/depth,depth,k:lens.f/depth}}
 function groundFromScreen(sx,sy){lensFrame();const q=(lens.cy-sy)/lens.f,den=lens.s-q*lens.c;if(den<=.012)return null;const d=lens.height*(lens.c+q*lens.s)/den,depth=d*lens.c+lens.height*lens.s;if(depth<lens.near)return null;return{x:lens.x+(sx-lens.cx)*depth/lens.f,y:lens.y-d}}
