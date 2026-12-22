@@ -12,8 +12,8 @@
 <div class="story-card show" id="introCard" role="dialog" aria-label="ゲームのはじまり"><div class="story-card-inner"><small>SUNPORT WALK</small><h1>まりの<br>サンポート散歩</h1><div class="card-divider"></div><p>潮風の吹く、夕暮れの高松。<br>今日は、少しだけ寄り道を。<br>行き先は、歩きながら決めよう。</p><button id="startWalk">散歩をはじめる</button></div></div>
 <div class="story-card" id="endingCard" role="dialog" aria-label="散歩の終わり"><div class="story-card-inner"><small>瀬戸内の夕暮れ</small><div class="card-divider"></div><p>いつか見たこの景色を、<br>もう一度、誰かに見せたくなった。</p><div class="card-credit">まりのサンポート散歩<br>制作・プログラム：czboi</div><button id="continueWalk">散歩をつづける</button><button class="secondary" id="titleBack">タイトルへ</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
-<div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound" aria-pressed="false">波音 OFF</button><button id="music" aria-pressed="false">BGM OFF</button><button id="photo">写真を撮る</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.32</div>
+<div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound" aria-pressed="false">波音 OFF</button><button id="music" aria-pressed="false" title="晴れ → 夕凪 → OFF">BGM OFF</button><button id="photo">写真を撮る</button></span></div></div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.33</div>
 <div id="photoModal" class="photo-modal" role="dialog" aria-label="旅の写真"><div class="photo-card"><img id="photoImg" alt="旅の写真"><p>写真を長押しして保存できます。</p><div class="photo-actions"><a id="photoSave" download="sunport-postcard.png">保存</a><button id="photoBack">散歩に戻る</button></div></div></div>
 <script>
 (()=>{
@@ -27,7 +27,7 @@ let camera={x:WEST,y:0,w:960,h:576,zoom:1};
 let scene=null,sceneTime=0,sceneLatch=null;
 let waitingForNight=false,sceneAnimBase=0;
 let introOpen=true,endingOpen=false,endingSeen=false,cardTime=0;
-let music=false,seaGain=null,musicGain=null,audioTimer=null,nextNote=0,noteIndex=0;
+let music=false,musicMode='bright',seaGain=null,musicGain=null,audioTimer=null,nextNote=0,noteIndex=0;
 let seated=null,petting=null,photoOpen=false;const talkCounts=new Map();
 const viewpoints=[{id:'plaza',x:572,y:1450,r:60,title:'せとシーパレット'},{id:'lighthouse',x:855,y:393,r:64,title:'赤灯台・せとしるべ'}];
 // North-up compressed reconstruction: anchors reference geographic locations.
@@ -1586,7 +1586,17 @@ function audioNote(midi,at,duration,volume){
  g2.gain.value=.16;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(musicGain);o.start(at);o2.start(at);o.stop(at+duration+.02);o2.stop(at+duration+.02)
 }
 const melody=[[64,1.8],[67,1.5],[71,2.8],[null,1.2],[69,1.6],[64,1.6],[62,3],[null,1.4],[65,1.7],[69,1.9],[72,2.7],[null,1.2],[71,1.6],[67,1.8],[64,3.2],[null,2.4]];
-function scheduleMusic(){if(!audio||!music||audio.state==='suspended')return;const now=audio.currentTime;if(nextNote<now)nextNote=now+.12;while(nextNote<now+.35){const [n,d]=melody[noteIndex%melody.length];if(n!==null){audioNote(n,nextNote,Math.min(3.5,d+1.1),.08);if(noteIndex%4===0)audioNote([48,53,57,55][Math.floor(noteIndex/4)%4],nextNote,4,.035)}nextNote+=d;noteIndex++}}
+// Original gentle major-key trial, not a recreation of any existing song.
+const brightNotes=[[66,1],[69,.5],[73,1.5],[71,1],[69,1.5],[66,.5],[64,1],[null,1],[62,1],[66,1],[69,1.5],[71,.5],[73,1],[76,.5],[74,1.5],[null,1],[71,1],[69,.5],[66,1.5],[64,1],[67,1],[69,1],[71,1],[null,1],[69,.5],[73,1.5],[74,1],[76,1],[73,1],[69,1],[66,1.5],[null,.5]];
+const brightChords=[[50,57,61,66],[49,57,64,69],[47,54,57,62],[43,50,54,59],[52,59,62,67],[57,64,67,71],[50,57,61,66],[50,57,62,66]];
+function scheduleMusic(){if(!audio||!music||audio.state==='suspended')return;const now=audio.currentTime;if(nextNote<now)nextNote=now+.12;
+ while(nextNote<now+.35){
+  const bright=musicMode==='bright',seq=bright?brightNotes:melody,i=noteIndex%seq.length,[n,d]=seq[i],duration=bright?d*60/76:d;
+  if(n!==null)audioNote(n,nextNote,bright?duration+.62:Math.min(3.5,d+1.1),bright ? .065 : .08);
+  if(i%4===0){if(bright){let ch=brightChords[Math.floor(i/4)%brightChords.length];audioNote(ch[0],nextNote,2.7,.028);audioNote(ch[1],nextNote+.32,1.8,.019);audioNote(ch[2],nextNote+.70,1.7,.018);audioNote(ch[3],nextNote+1.05,1.65,.015)}else audioNote([48,53,57,55][Math.floor(noteIndex/4)%4],nextNote,4,.035)}
+  nextNote+=duration;noteIndex++;
+ }
+}
 function setupAudio(){
  if(audio){if(audio.state==='suspended')audio.resume().catch(()=>{});return;}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio unavailable');audio=new AC();
  const master=audio.createGain();master.gain.value=.58;master.connect(audio.destination);seaGain=audio.createGain();seaGain.gain.value=0;seaGain.connect(master);musicGain=audio.createGain();musicGain.gain.value=0;musicGain.connect(master);
@@ -1597,8 +1607,8 @@ function setupAudio(){
  const wind=audio.createBufferSource();wind.buffer=buf;wind.loop=true;const band=audio.createBiquadFilter();band.type='bandpass';band.frequency.value=950;band.Q.value=.55;const wg=audio.createGain();wg.gain.value=.28;wind.connect(band);band.connect(wg);wg.connect(seaGain);wind.start(.0,1.4);
  if(audio.state==='suspended')audio.resume().catch(()=>{});nextNote=audio.currentTime+.2;audioTimer=setInterval(scheduleMusic,200);
 }
-function syncAudio(){if(audio){const now=audio.currentTime;seaGain.gain.cancelScheduledValues(now);seaGain.gain.setTargetAtTime(sound ? .095 : 0,now,.18);musicGain.gain.cancelScheduledValues(now);musicGain.gain.setTargetAtTime(music ? .55 : 0,now,.18);if(music)scheduleMusic()}el('sound').textContent=sound?'波音 ON':'波音 OFF';el('music').textContent=music?'BGM ON':'BGM OFF';if(el('sound').setAttribute){el('sound').setAttribute('aria-pressed',String(sound));el('music').setAttribute('aria-pressed',String(music))}}
-function toggleAudio(which){try{if(which==='sea')sound=!sound;else music=!music;if(sound||music)setupAudio();if(music&&audio)nextNote=Math.max(nextNote,audio.currentTime+.08);syncAudio();}catch(e){sound=false;music=false;syncAudio()}}
+function syncAudio(){if(audio){const now=audio.currentTime;seaGain.gain.cancelScheduledValues(now);seaGain.gain.setTargetAtTime(sound ? .095 : 0,now,.18);musicGain.gain.cancelScheduledValues(now);musicGain.gain.setTargetAtTime(music ? .55 : 0,now,.18);if(music)scheduleMusic()}el('sound').textContent=sound?'波音 ON':'波音 OFF';el('music').textContent=music?(musicMode==='bright'?'BGM 晴れ':'BGM 夕凪'):'BGM OFF';if(el('sound').setAttribute){el('sound').setAttribute('aria-pressed',String(sound));el('music').setAttribute('aria-pressed',String(music))}}
+function toggleAudio(which){try{if(which==='sea')sound=!sound;else if(!music){music=true;musicMode='bright';noteIndex=0;nextNote=0}else if(musicMode==='bright'){musicMode='quiet';noteIndex=0;nextNote=0}else{music=false;musicMode='bright'}if(sound||music)setupAudio();if(music&&audio)nextNote=Math.max(nextNote,audio.currentTime+.08);syncAudio();}catch(e){sound=false;music=false;syncAudio()}}
 el('sound').addEventListener('click',()=>toggleAudio('sea'));el('music').addEventListener('click',()=>toggleAudio('music'));
 // Decrease internal pixel resolution only on sustained poor rendering cadence.
  // The displayed aspect ratio, camera framing, positions and controls are unchanged.
