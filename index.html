@@ -9,7 +9,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.13</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.14</div>
 <script>
 (()=>{
 'use strict';
@@ -25,6 +25,7 @@ const viewpoints=[{id:'plaza',x:572,y:1450,r:60,title:'せとシーパレット'
 // Coordinates are approximate; path widths are widened for playability.
 const coast=[[135,2820],[1710,2820],[1710,2410],[1370,2410],[1370,2220],[1280,2220],[1280,1930],[1185,1810],[1185,1650],[1210,1560],[1110,1380],[1000,1230],[960,1090],[750,1090],[660,1250],[620,1380],[550,1520],[400,1640],[190,1780],[110,1950],[135,2360]];
 const pierA={x:855,y:1140},pierB={x:855,y:334},pierR=86,pierEndRadius=120;
+const endDeck={x:pierB.x-pierEndRadius,y:pierB.y-pierEndRadius,w:pierEndRadius*2,h:pierEndRadius*2};
 const palette={x:590,y:1450,rx:146,ry:116};
 const buildings=[
  {x:310,y:2580,w:300,h:135,ht:90,type:'station',name:'JR高松駅',roof:'#7f8f95',wall:'#acc1c7',trim:'#4b6c7d'},
@@ -34,7 +35,7 @@ const buildings=[
  {x:1050,y:2260,w:180,h:128,ht:190,type:'hotel',name:'JRホテルクレメント高松',roof:'#a9c2c4',wall:'#dfded1',trim:'#99acb2'},
  {x:1090,y:1980,w:150,h:115,ht:100,type:'terminal',name:'高松港旅客ターミナル',roof:'#e1dfd3',wall:'#d5dcd5',trim:'#6d96a3'},
  {x:230,y:1780,w:385,h:215,ht:130,type:'arena',name:'あなぶきアリーナ香川',roof:'#dfded5',wall:'#b5c4c1',trim:'#899da5'},
- {x:833,y:309,w:44,h:42,ht:104,type:'light',name:'',roof:'#8e4550',wall:'#b84852',trim:'#663c50'}
+ {x:833,y:313,w:44,h:42,ht:104,type:'light',name:'',roof:'#8e4550',wall:'#b84852',trim:'#663c50'}
 ];
 const parks=[
  {x:170,y:2060,w:230,h:105},
@@ -58,7 +59,7 @@ const solids=[...buildings.map(b=>({x:b.x,y:b.y,w:b.w,h:b.h})),...trees.map(t=>(
 function inside(x,y,r,p=0){return x>=r.x+p&&x<=r.x+r.w-p&&y>=r.y+p&&y<=r.y+r.h-p}
 function inPoly(x,y,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){let [xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>y)!=(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function segDist(x,y,a,b){let dx=b.x-a.x,dy=b.y-a.y,t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-a.x-t*dx,y-a.y-t*dy)}
-function landAt(x,y){return inPoly(x,y,coast)||((x-palette.x)/palette.rx)**2+((y-palette.y)/palette.ry)**2<=1||segDist(x,y,pierA,pierB)<=pierR||Math.hypot(x-pierB.x,y-pierB.y)<=pierEndRadius}
+function landAt(x,y){return inPoly(x,y,coast)||((x-palette.x)/palette.rx)**2+((y-palette.y)/palette.ry)**2<=1||inside(x,y,{x:pierA.x-pierR,y:pierB.y,w:pierR*2,h:pierA.y-pierB.y})||inside(x,y,endDeck)}
 function walkable(x,y){return [[-9,0],[9,0],[0,-9],[0,9]].every(([dx,dy])=>landAt(x+dx,y+dy))&&!solids.some(r=>inside(x,y,r,-8))}
 function collide(x,y){let px=player.x,py=player.y;if(walkable(x,py))px=x;if(walkable(px,y))py=y;return{x:px,y:py}}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -159,8 +160,8 @@ function cityGround(){
   for(let sign of [-1,1]){let xx=x+nx*sign*(pierR-3),yy=y+ny*sign*(pierR-3);rect(xx-3,yy-6,6,12,'#8d8790');rect(xx-3,yy-6,6,3,'#f0dbbd');rect(xx+1,yy-3,2,8,'#6c6977');rect(xx-4,yy+7,9,2,'#8e7f8055')}
  }
  if(visible(pierB.x-pierEndRadius-10,pierB.y-pierEndRadius-10,pierEndRadius*2+20,pierEndRadius*2+20)){
- pixelOval(pierB.x,pierB.y,pierEndRadius+5,pierEndRadius+5,'#938a92',3);pixelOval(pierB.x,pierB.y,pierEndRadius,pierEndRadius,'#c8b1a3',3);pixelOval(pierB.x,pierB.y,pierEndRadius-13,pierEndRadius-13,'#dcc4b0',3);
- ctx.save();ctx.beginPath();ctx.ellipse(pierB.x,pierB.y,pierEndRadius-15,pierEndRadius-15,0,0,Math.PI*2);ctx.clip();stonePavers(pierB.x-pierEndRadius,pierB.y-pierEndRadius,pierEndRadius*2,pierEndRadius*2,'#d5bcab','#e9ccb5',19,11);ctx.restore();
+ rect(endDeck.x,endDeck.y,endDeck.w,endDeck.h,'#c8b1a3');rect(endDeck.x+8,endDeck.y+8,endDeck.w-16,endDeck.h-16,'#dcc4b0');
+ ctx.save();ctx.beginPath();ctx.rect(endDeck.x+8,endDeck.y+8,endDeck.w-16,endDeck.h-16);ctx.clip();stonePavers(pierB.x-pierEndRadius,pierB.y-pierEndRadius,pierEndRadius*2,pierEndRadius*2,'#d5bcab','#e9ccb5',19,11);ctx.restore();
  }
  // Port side: moored ferry silhouettes and their piers.
  for(const f of [{x:1250,y:1560},{x:1180,y:1850}]){
@@ -456,7 +457,7 @@ function perspectiveSky(){
 }
 function perspectiveTerrain(){
  // Underlying map coastline, the stepped Sea Palette, and straight breakwater.
- flat3(coast,'#9a939c',-2);flat3(coast,'#ceb8a9');
+ drawDeckWalls();flat3(coast,'#ceb8a9');
  // Draw paved surfaces only when all tile corners are above land; leave realistic shoreline edges.
  const nearY=Math.min(H,lens.y+60),farY=Math.max(0,lens.y-2400);
  for(let y=Math.floor(farY/20)*20;y<nearY;y+=20){
@@ -477,7 +478,7 @@ function perspectiveTerrain(){
  let rx=p.rx-35,ry=p.ry-29,z=10;
  for(let i=0;i<28;i++){let a=i*Math.PI/14,a2=(i+1)*Math.PI/14;face3([[p.x,p.y,z],[p.x+Math.cos(a)*rx,p.y+Math.sin(a)*ry,z],[p.x+Math.cos(a2)*rx,p.y+Math.sin(a2)*ry,z]],i%2?'#e3c5b2':'#ccb1a4')}
  floorEllipse(p.x,p.y,24,17,'#f1d4b8',11);
- for(let i=0;i<18;i++){let a=Math.PI*.49+i*Math.PI/18,x=p.x+Math.cos(a)*(p.rx-3),y=p.y+Math.sin(a)*(p.ry-3);if(objectVisible(x,y,0,50))railing3(x,y,6,11)}
+ 
  // Straight raised quay deck and long vanishing lines.
  flat3(pierPolygon(pierR+4),'#918b96',-3);flat3(pierPolygon(pierR),'#c8ae9f');
  flat3(pierPolygon(pierR-30),'#ddc3ae');
@@ -486,27 +487,72 @@ function perspectiveTerrain(){
   if(y>lens.y+30||y<lens.y-2200)continue;
   for(let i=0;i<8;i++){let u=x+i*21;floor3(u+(Math.floor(y/16)%2)*3,y,19,14,mix('#c5ad9e','#e5c5ad',grain(i,y,7)*.55))}
  }
- floorEllipse(pierB.x,pierB.y,pierEndRadius,'#c8b2a4');floorEllipse(pierB.x,pierB.y,pierEndRadius-10,'#e0c8b3');
+ const d=endDeck;
+ floor3(d.x,d.y,d.w,d.h,'#baaaa6');
+ floor3(d.x+7,d.y+7,d.w-14,d.h-14,'#e2c9b5');
+ for(let yy=d.y+9;yy<d.y+d.h-9;yy+=20)for(let xx=d.x+9;xx<d.x+d.w-9;xx+=20)floor3(xx,yy,Math.min(19,d.x+d.w-9-xx),Math.min(19,d.y+d.h-9-yy),mix('#c9b0a0','#e9ceb6',grain(xx,yy,4)*.65),.3);
+ // The lighthouse is physically centred on the square end deck, not on its edge.
+ floor3(pierB.x-32,pierB.y-32,64,64,'#9f9298',1);
+ floor3(pierB.x-28,pierB.y-28,56,56,'#d0bbaa',2);
+ for(const e of getBoundaryEdges())floor3Edge(e);
 }
 function objectVisible(x,y,z=0,margin=160){const p=project3(x,y,z);return !!p&&p.x>-margin&&p.x<C.width+margin&&p.y>-margin&&p.y<C.height+margin}
 function railing3(x,y,w,z=18){floor3(x-1,y-1,6,6,'#887e88');wall3(x-2,y,0,5,z,'#a9a09e');wall3(x-3,y,z,7,3,'#f5d6b6')}
-function pierRailings(){
- const a=pierA,b=pierB;for(let sign of [-1,1]){
-  let x=a.x+sign*(pierR-4);
-  for(let y=b.y+17;y<a.y;y+=28){
-   if(y>lens.y+20||y<lens.y-2200)continue;
-   // Two continuous rails, plus square stone posts.
-   const y2=Math.min(a.y,y+28);
-   face3([[x,y,16],[x,y2,16],[x,y2,20],[x,y,20]],'#b5a6a4');
-   face3([[x,y,31],[x,y2,31],[x,y2,35],[x,y,35]],'#ecd4b8');
-   railing3(x,y,6,35);
+// Find the exterior boundary of the combined land polygons. Internal edges
+// at the pier entrance and plaza connection must never receive fences.
+let boundaryCache=null;
+function getBoundaryEdges(){
+ if(boundaryCache)return boundaryCache;
+ const d=endDeck,shapes=[coast,ringPoints(palette.x,palette.y,palette.rx,palette.ry,48),pierPolygon(pierR),[[d.x,d.y],[d.x+d.w,d.y],[d.x+d.w,d.y+d.h],[d.x,d.y+d.h]]];
+ const union=(x,y)=>shapes.some(p=>inPoly(x,y,p)),edges=[];
+ const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+ for(const shape of shapes)for(let i=0;i<shape.length;i++){
+  const a=shape[i],b=shape[(i+1)%shape.length],v=[b[0]-a[0],b[1]-a[1]],len=Math.hypot(...v),ts=[0,1];if(len<.01)continue;
+  for(const other of shapes)if(other!==shape)for(let j=0;j<other.length;j++){
+   let c=other[j],dd=other[(j+1)%other.length],w=[dd[0]-c[0],dd[1]-c[1]],dif=[c[0]-a[0],c[1]-a[1]],den=cross(v,w);
+   if(Math.abs(den)<.00001)continue;let t=cross(dif,w)/den,u=cross(dif,v)/den;
+   if(t>0&&t<1&&u>=0&&u<=1)ts.push(t);
+  }
+  ts.sort((a,b)=>a-b);
+  for(let j=0;j<ts.length-1;j++){
+   let t0=ts[j],t1=ts[j+1],mid=(t0+t1)/2,mx=a[0]+v[0]*mid,my=a[1]+v[1]*mid,nx=-v[1]/len,ny=v[0]/len,plus=union(mx+nx*1.8,my+ny*1.8),minus=union(mx-nx*1.8,my-ny*1.8);
+   if(plus===minus||len*(t1-t0)<.2)continue;if(plus){nx=-nx;ny=-ny}
+   let n=Math.ceil(len*(t1-t0)/29);
+   for(let k=0;k<n;k++){let f=t0+(t1-t0)*k/n,g=t0+(t1-t0)*(k+1)/n,p=[a[0]+v[0]*f,a[1]+v[1]*f],q=[a[0]+v[0]*g,a[1]+v[1]*g];edges.push({p,q,nx,ny})}
   }
  }
+ boundaryCache=edges;return edges;
+}
+function edgeVisible(e){let x=(e.p[0]+e.q[0])/2,y=(e.p[1]+e.q[1])/2;return y>lens.y-2600&&y<lens.y+80&&objectVisible(x,y,0,140)}
+function drawDeckWalls(){
+ for(const e of getBoundaryEdges()){
+  if(!edgeVisible(e))continue;const {p,q,nx,ny}=e;
+  // A continuous shaded stone seawall extends below the deck to the water.
+  face3([[...p,0],[...q,0],[...q,-25],[...p,-25]],'#8a9298');
+  if(lens.y-(p[1]+q[1])/2<1300){face3([[...p,-2],[...q,-2],[...q,-9],[...p,-9]],'#bbb2ab');face3([[...p,-21],[...q,-21],[...q,-25],[...p,-25]],'#637b88');}
+ }
+}
+function floor3Edge(e){
+ if(!edgeVisible(e)||lens.y-(e.p[1]+e.q[1])/2>1500)return;const {p,q,nx,ny}=e;
+ face3([[...p,.5],[...q,.5],[q[0]-nx*5,q[1]-ny*5,.5],[p[0]-nx*5,p[1]-ny*5,.5]],'#ede0cd');
+}
+function edgeRail(e){
+ const {p,q,nx,ny}=e,ax=p[0]-nx*3,ay=p[1]-ny*3,bx=q[0]-nx*3,by=q[1]-ny*3;
+ // Slim steel railing with two horizontal bars and square posts.
+ const far=lens.y-(ay+by)/2>1350;
+ for(const z of far?[28]:[14,28]){
+  face3([[ax,ay,z],[bx,by,z],[bx,by,z+3],[ax,ay,z+3]],z===28?'#daceb8':'#aab4b4');
+  if(!far)face3([[ax,ay,z+3],[bx,by,z+3],[bx-nx*2,by-ny*2,z+3],[ax-nx*2,ay-ny*2,z+3]],'#f0e1cb');
+ }
+ if(!far)floor3(ax-3,ay-3,6,6,'#8b939b',1);wall3(ax-2,ay,0,4,31,'#87969f');if(!far)wall3(ax-3,ay,29,6,3,'#eee1ca');
+}
+function queueRails(items){
+ for(const e of getBoundaryEdges())if(edgeVisible(e))items.push({y:(e.p[1]+e.q[1])/2,draw:()=>edgeRail(e)});
 }
 function tower3(b){
  const cx=b.x+b.w/2,cy=b.y+b.h/2,rad=19,height=b.ht+b.h,glow=clamp((time-48)/170,0,1),n=8;
  const r=ringPoints(cx,cy,rad,rad*.86,n),facets=[];
- floorEllipse(cx,cy,rad+8,rad+8,'#8e8490',2);
+ floor3(cx-24,cy-24,48,48,'#9f8588',3);
  for(let i=0;i<n;i++){let p=r[i],q=r[(i+1)%n];facets.push({p,q,d:(p[1]+q[1])/2})}
  facets.sort((a,b)=>a.d-b.d);
  for(const f of facets){let [x,y]=f.p,[xx,yy]=f.q;if((x-cx)*(lens.x-cx)+(y-cy)*(lens.y-cy)<-25&&(xx-cx)*(lens.x-cx)+(yy-cy)*(lens.y-cy)<-25)continue;let tint=clamp((x+xx-2*cx)/50+.5,0,1),base=mix('#9f394c','#d96861',tint);
@@ -661,9 +707,9 @@ function player3(){
 
 function perspectiveDraw(){
  lensFrame();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);
- perspectiveSky();ambientSea(C.width,C.height,lens.horizon,time);perspectiveTerrain();pierRailings();
+ perspectiveSky();ambientSea(C.width,C.height,lens.horizon,time);perspectiveTerrain();
  // Buildings and actors are rendered from far to near according to their feet.
- const items=[];
+ const items=[];queueRails(items);
  for(const b of buildings)items.push({y:b.y+b.h,draw:()=>landmark3(b)});
  for(const t of trees)items.push({y:t.y,draw:()=>billboard(t.x,t.y,()=>tree({x:0,y:0}),1)});
  for(const b of benches)items.push({y:b.y,draw:()=>billboard(b.x,b.y,()=>bench({x:0,y:0}))});
