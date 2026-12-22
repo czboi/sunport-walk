@@ -9,7 +9,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.17</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.18</div>
 <script>
 (()=>{
 'use strict';
@@ -770,35 +770,121 @@ function player3(){
   if(reverse)d=len-d;let i=0;while(i<lengths.length-1&&d>lengths[i])d-=lengths[i++];let p=a.path[i],q=a.path[i+1],f=d/lengths[i],dx=(q[0]-p[0])*(reverse?-1:1),dy=(q[1]-p[1])*(reverse?-1:1);
   return{x:p[0]+(q[0]-p[0])*f,y:p[1]+(q[1]-p[1])*f,face:Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'),moving:!stop,phase:(t+a.offset)*a.speed*.11};
  }
- function ambientHuman(a,p){
-  let phase=p.moving?Math.round(Math.sin(p.phase)*3):0,body=a.coat,back=p.face==='up'||a.kind==='view'||a.kind==='fish',left=p.face==='left',right=p.face==='right',side=left?-1:right?1:0;
-  oval(0,3,12,4,'#52616b4c');
-  rect(-7,-10+phase,6,11,'#575c68');rect(1,-10-phase,6,11,'#575c68');rect(-8,0+phase,7,3,'#474b58');rect(1,0-phase,7,3,'#474b58');
-  rect(-10,-29,20,19,body);rect(-8,-28,4,17,mix(body,'#f3d6bd',.25));rect(-12,-27,4,14,body);rect(8,-27,4,14,body);
-  rect(-12,-13+phase,4,6,'#dfb595');rect(8,-13-phase,4,6,'#dfb595');
-  rect(-8,-44,16,14,'#e2b89b');rect(-9,-47,18,7,a.hair);rect(-9,-43,3,11,a.hair);rect(6,-43,3,11,a.hair);
-  if(back){rect(-6,-42,12,11,a.hair);rect(-4,-44,4,7,mix(a.hair,'#b5a093',.3))}
-  else {rect(-4+side*2,-36,2,2,'#47414c');rect(3+side*2,-36,2,2,'#47414c')}
-  if(a.bag){rect(-9,-25,3,18,'#6f5c59');rect(-12,-15,9,10,'#ad8066')}
+ // Individual original sprite designs. Shape, height, hairstyle and wardrobe are intentional.
+ const characterLooks=[
+  {h:1.08,w:.94,hairStyle:'part',garment:'coat',accessory:'suitcase',pants:'#414955',skin:'#d8b098'},
+  {h:1.02,w:.94,hairStyle:'bob',garment:'longcoat',accessory:'tote',pants:'#695c68',skin:'#e8c4a6'},
+  {h:.92,w:1.11,hairStyle:'knit',garment:'puffer',accessory:'phone',pants:'#5d646b',skin:'#d8ad93'},
+  {h:1.04,w:.90,hairStyle:'pony',garment:'jacket',accessory:'backpack',pants:'#536475',skin:'#e9be9e'},
+  {h:1.13,w:1.02,hairStyle:'part',garment:'coat',accessory:'scarf',pants:'#4e5864',skin:'#d3a58c'},
+  {h:.95,w:.88,hairStyle:'long',garment:'skirt',accessory:'tote',pants:'#65525e',skin:'#edc6a8'},
+  {h:.89,w:1.08,hairStyle:'cap',garment:'puffer',accessory:'camera',pants:'#6c6666',skin:'#d6a78c'},
+  {h:1.02,w:.92,hairStyle:'long',garment:'longcoat',accessory:'phone',pants:'#575363',skin:'#e6bca4'},
+  {h:.91,w:.89,hairStyle:'long',garment:'skirt',accessory:'scarf',pants:'#756069',skin:'#eac0a5'},
+  {h:1.09,w:1.02,hairStyle:'part',garment:'jacket',accessory:'',pants:'#4b5b6b',skin:'#dcb396'},
+  {h:.99,w:1.07,hairStyle:'knit',garment:'longcoat',accessory:'camera',pants:'#6d6665',skin:'#d8b29b'},
+  {h:1.12,w:.85,hairStyle:'pony',garment:'coat',accessory:'scarf',pants:'#515761',skin:'#e3bea4'},
+  {h:.96,w:.92,hairStyle:'bob',garment:'puffer',accessory:'tote',pants:'#5f5c69',skin:'#e2b89f'},
+  {h:1.14,w:.99,hairStyle:'part',garment:'jacket',accessory:'backpack',pants:'#62645a',skin:'#cda184'},
+  {h:.90,w:1.18,hairStyle:'bucket',garment:'puffer',accessory:'vest',pants:'#556469',skin:'#c9a18d'},
+  {h:1.02,w:1.05,hairStyle:'cap',garment:'jacket',accessory:'vest',pants:'#525a5e',skin:'#d8ae91'},
+  {h:.82,w:1.12,hairStyle:'knit',garment:'longcoat',accessory:'vest',pants:'#65665f',skin:'#d1ad98'},
+  {h:1.02,w:.96,hairStyle:'helmet',garment:'jacket',accessory:'backpack',pants:'#525765',skin:'#e3b799'},
+  {h:1.09,w:.88,hairStyle:'helmet',garment:'jacket',accessory:'',pants:'#4f5c69',skin:'#d7ad91'}
+ ];
+ ambient.forEach((a,i)=>Object.assign(a,characterLooks[i]));
+ const characterCache=new WeakMap();
+ function actorColor(a){
+  if(!a.colors)a.colors={shadow:mix(a.coat,'#414952',.32),light:mix(a.coat,'#eee1ca',.35),hairLight:mix(a.hair,'#bda899',.27),skinShadow:mix(a.skin||'#e2b89b','#9f766b',.35)};
+  return a.colors;
+ }
+ function humanPixels(a,face,step){
+  const c=actorColor(a),coat=a.coat,skin=a.skin||'#e2b89b',pants=a.pants||'#575c68',hair=a.hair,back=face==='up',side=face==='left'?-1:face==='right'?1:0,
+  g=a.garment||'jacket',style=a.hairStyle||'part',acc=a.accessory||'',long=g==='longcoat',skirt=g==='skirt',puff=g==='puffer',stride=step,arm=step===0?0:-step;
+  // Elliptical shadows are drawn separately in world-space, not baked into sprites.
+  if(style==='long'||style==='pony'){rect(-9,-43,18,24,hair);rect(-8,-32,4,13,c.hairLight)}
+  let legTop=long?-12:skirt?-9:-16;
+  rect(-7,legTop+stride,6,-legTop+1,pants);rect(1,legTop-stride,6,-legTop+1,pants);
+  rect(-6,legTop+stride,2,-legTop-2,'#ffffff16');rect(2,legTop-stride,2,-legTop-2,'#ffffff16');
+  rect(-8,1+stride,8,3,'#403e48');rect(1,1-stride,8,3,'#403e48');
+  rect(-7,3+stride,7,1,'#d9d3c4');rect(2,3-stride,7,1,'#d9d3c4');
+  const bodyBottom=long?-10:skirt?-18:-16,width=puff?11:9;
+  poly([[-7,-32],[7,-32],[width,-27],[width,bodyBottom],[-width,bodyBottom],[-width,-27]],c.shadow);
+  poly([[-7,-31],[7,-31],[width-1,-27],[width-1,bodyBottom-1],[-width+1,bodyBottom-1],[-width+1,-27]],coat);
+  rect(-width+2,-28,3,Math.max(3,bodyBottom+27),c.light);
+  if(skirt){poly([[-7,-19],[7,-19],[12,-8],[-12,-8]],c.shadow);poly([[-6,-18],[6,-18],[10,-9],[-10,-9]],coat);for(let x=-6;x<=6;x+=4)rect(x,-16,1,7,c.shadow)}
+  if(long){rect(-width+1,-12,width*2-2,2,c.shadow);rect(-6,-22,4,3,c.shadow);rect(2,-22,4,3,c.shadow)}
+  if(puff)for(let y=-26;y>bodyBottom;y-=5){rect(-width+1,y,width*2-2,1,c.shadow)}
+  if(!back){rect(-1,-30,2,Math.max(5,bodyBottom+30),c.shadow);rect(0,-28,1,2,'#dfceaa');if(g==='coat'||long){poly([[-6,-31],[-1,-24],[-4,-22],[-7,-27]],c.light);poly([[6,-31],[1,-24],[4,-22],[7,-27]],c.shadow)}}
+  // Separate arms with sleeves and a small stride-dependent hand movement.
+  let sleeve=puff?5:4;rect(-width-3,-27+arm,sleeve,13,c.shadow);rect(-width-2,-26+arm,sleeve-1,11,coat);
+  rect(width-1,-27-arm,sleeve,13,c.shadow);rect(width,-26-arm,sleeve-1,11,coat);
+  rect(-width-2,-14+arm,4,5,skin);rect(width,-14-arm,4,5,skin);
+  rect(-5,-35,10,5,c.skinShadow);
+  // Hair and head silhouettes: original bob, part, ponytail, long hair, hats and helmets.
+  rect(-7,-46,14,15,skin);rect(-8,-43,1,6,c.skinShadow);rect(7,-43,1,6,c.skinShadow);
+  rect(-6,-49,12,3,hair);rect(-9,-46,18,7,hair);
+  if(style==='part'){rect(-9,-44,3,9,hair);rect(6,-44,3,7,hair);rect(-7,-48,7,3,c.hairLight);rect(2,-47,4,2,c.hairLight)}
+  if(style==='bob'||style==='long'||style==='pony'){
+   rect(-9,-44,3,12,hair);rect(6,-44,3,style==='bob'?12:15,hair);
+   rect(-7,-47,4,3,c.hairLight);rect(0,-46,3,2,c.hairLight);
+   if(style==='pony'){let sx=side<0?7:-10;rect(sx,-41,5,10,hair);rect(sx+1,-40,2,7,c.hairLight)}
+  }
+  if(back){rect(-7,-43,14,12,hair);rect(-5,-43,3,8,c.hairLight);if(style==='long')rect(4,-36,4,8,hair)}
+  else if(side){rect(side*6,-40,3,4,skin);rect(side*3,-41,2,2,'#4c4145');rect(side*4,-35,2,1,c.skinShadow)}
+  else{rect(-4,-40,2,2,'#49434c');rect(3,-40,2,2,'#49434c');rect(-1,-35,2,1,c.skinShadow)}
+  if(style==='knit'){rect(-7,-51,14,3,c.shadow);rect(-9,-48,18,7,coat);rect(-9,-43,18,2,c.light);rect(-2,-52,4,2,c.light)}
+  if(style==='cap'){rect(-7,-49,14,4,c.shadow);rect(-9,-46,18,5,coat);rect(side===0?-9:side>0?0:-13,-42,side===0?19:13,2,c.shadow)}
+  if(style==='bucket'){rect(-7,-50,14,3,'#bbb29e');rect(-10,-47,20,5,'#a49b87');rect(-12,-43,24,3,'#c1b69d')}
+  if(style==='helmet'){rect(-6,-51,12,3,'#d3d9d6');rect(-9,-48,18,6,'#95a4aa');rect(-5,-47,3,4,'#e1e2d6');rect(2,-47,3,4,'#c0cbc9');rect(-8,-42,16,1,'#495864')}
+  if(acc==='scarf'){rect(-8,-33,16,4,'#b26f69');rect(side>0?3:-6,-30,4,9,'#cb9385')}
+  if(acc==='backpack'){if(back){rect(-7,-29,14,14,'#5a626a');rect(-5,-28,10,10,'#a49b88');rect(-4,-20,8,3,'#6c7375')}else{rect(-8,-29,2,14,'#5a626a');rect(6,-29,2,14,'#5a626a')}}
+  if(acc==='tote'){rect(-9,-25,2,12,'#b59b7e');rect(-15,-17,10,10,'#d6c2a4');rect(-14,-16,2,8,'#f1e1c8')}
+  if(acc==='camera'){rect(-5,-27,10,1,'#5b5560');rect(-4,-24,8,5,'#535b64');rect(-1,-23,3,3,'#8fabad')}
+  if(acc==='phone'){rect(10,-21,4,6,'#465767');rect(11,-20,2,3,'#a6cbd0')}
+  if(acc==='vest'){rect(-8,-28,3,10,'#d1a570');rect(5,-28,3,10,'#d1a570');rect(-7,-20,5,4,c.shadow);rect(2,-20,5,4,c.shadow)}
+  if(acc==='suitcase'){let x=side>0?-18:12;rect(x+3,-15,4,5,'#777d84');rect(x,-11,11,12,'#626e7a');rect(x+2,-9,7,8,'#8b959a');rect(x+1,1,2,3,'#3d4652');rect(x+8,1,2,3,'#3d4652')}
+ }
+ function ambientHuman(a,p,shadow=true){
+  const face=(a.kind==='view'||a.kind==='fish')?'up':p.face,phase=p.moving?Math.round(Math.sin(p.phase)*2):0,key=face+':'+phase;
+  let images=characterCache.get(a);if(!images){images=new Map();characterCache.set(a,images)}
+  let canvas=images.get(key);
+  if(!canvas){canvas=document.createElement('canvas');canvas.width=72;canvas.height=76;const main=ctx;ctx=canvas.getContext('2d');
+   try{ctx.translate(36,65);humanPixels(a,face,phase)}finally{ctx=main}images.set(key,canvas)}
+  if(shadow)oval(0,3,12*(a.w||1),4,'#52616b4c');
+  ctx.save();ctx.scale(a.w||1,a.h||1);ctx.drawImage(canvas,-36,-65);ctx.restore();
  }
  function linePx(x,y,xx,yy,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke()}
  function ambientActor(a,p){
   if(a.kind==='fish'){
-    ambientHuman(a,p);
-    let side=a.side,tipY=-50+Math.sin(time*.9+p.x)*2,tipX=side*43;
-    linePx(side*9,-18,tipX,tipY,'#615a60',1.3);linePx(tipX,tipY,side*57,11,'#dfd6c880',.7);
-    rect(-side*11-4,-4,8,6,'#a0a8a2');return;
+   // Three anglers have different hats, body proportions and fishing equipment.
+   let side=a.side,tipY=-48+Math.sin(time*.9+p.x)*2,tipX=side*43;
+   ambientHuman(a,p);linePx(side*9,-19,tipX,tipY,'#615a60',1.4);linePx(tipX,tipY,side*57,11,'#dfd6c8a0',.8);
+   let bx=-side*15;rect(bx-5,-6,10,9,a.h<.85?'#b8c3bd':'#839e9c');rect(bx-6,-7,12,2,'#d5d9cd');linePx(bx-3,-7,bx-3,-11,'#717d81');linePx(bx-3,-11,bx+3,-11,'#717d81');linePx(bx+3,-11,bx+3,-7,'#717d81');return;
   }
   if(a.kind==='bike'){
-   // Small perspective sprite: wheels separate as the rider passes along the quay.
-   oval(0,4,15,5,'#4f59654f');let sway=p.moving?Math.sin(p.phase)*1.2:0,front=p.face==='up'?-1:1;
-   oval(-5,-6,4,9,'#3e4955');oval(-5,-6,2,6,'#a6afa9');oval(6,-6-front*9,4,8,'#3e4955');oval(6,-6-front*9,2,5,'#a6afa9');
-   linePx(-5,-6,1,-22,'#a35f61',2);linePx(1,-22,6,-6-front*9,'#a35f61',2);linePx(6,-6-front*9,-5,-6,'#a35f61',1.5);
-   ctx.save();ctx.translate(sway,-12);ctx.scale(.95,.94);ambientHuman(a,{...p,moving:false});ctx.restore();
-   rect(-10,-33,20,2,'#46515d');rect(-8,-58,16,5,'#bcc2c0');return;
+   // Pedals turn and the rider leans forward; frame and basket identify city bicycles.
+   oval(0,4,16,5,'#4f59654f');const sway=p.moving?Math.sin(p.phase)*1.1:0,front=p.face==='up'?-1:1,frame=a.coat==='#b18777'?'#b46c69':'#829b99';
+   oval(-7,-5,5,10,'#3e4955');oval(-7,-5,3,7,'#b4bcb8');oval(7,-5-front*11,5,9,'#3e4955');oval(7,-5-front*11,3,6,'#b4bcb8');
+   linePx(-7,-5,0,-21,frame,2);linePx(0,-21,7,-5-front*11,frame,2);linePx(7,-5-front*11,-7,-5,frame,2);
+   let pedal=p.moving?Math.sin(p.phase*2)*4:0;rect(-3+pedal,-8,5,2,'#d1c7b7');
+   ctx.save();ctx.translate(sway,-13);ctx.scale(.94,.9);ambientHuman(a,{...p,moving:false},false);ctx.restore();
+   linePx(-10,-30,10,-30,'#46515d',2);
+   if(front===1){rect(-6,-27,12,8,'#8b9998');for(let i=-4;i<=4;i+=3)rect(i,-26,1,6,'#bcc7bf');rect(-5,-29,10,2,'#c7d0c6')}
+   return;
   }
   ambientHuman(a,p);
-  if(a.kind==='wait'){rect(9,-20,4,6,'#667985')}
+ }
+ const storyLooks={
+  vendor:{kind:'wait',h:1.02,w:1.12,coat:'#e2d4bd',hair:'#504749',skin:'#dcaf93',pants:'#555c65',hairStyle:'cap',garment:'jacket',accessory:'vest'},
+  bench:{kind:'wait',h:.94,w:.94,coat:'#6d8fa6',hair:'#ae9c92',skin:'#d9b399',pants:'#62606c',hairStyle:'knit',garment:'longcoat',accessory:'scarf'}
+ };
+ function storyActor(n){
+  if(n.id==='cat'){
+   oval(0,3,12,4,'#4d655c55');rect(-9,-10,17,10,'#bd8d6c');rect(-8,-9,12,6,'#e1b78e');rect(-10,-17,5,9,'#b78569');rect(4,-17,5,9,'#b78569');rect(-8,-13,16,9,'#d7aa83');
+   rect(-5,-8,2,2,'#48505a');rect(4,-8,2,2,'#48505a');rect(-1,-5,2,2,'#8f665f');linePx(7,-3,17,-7+Math.sin(time*2)*3,'#b78569',3);return;
+  }
+  const a=storyLooks[n.id];if(a){ambientHuman(a,{face:'down',moving:false,phase:0});if(n.id==='vendor'){rect(-6,-24,12,14,'#6e8290');rect(-5,-22,10,2,'#d6d9cc');rect(-3,-16,6,3,'#526e80')}}
  }
  function ferrySprite(x,y,w,dir,clock){
   const h=w*.21,bob=Math.sin(clock*.65+x*.02)*.9;y+=bob;
@@ -847,7 +933,7 @@ function perspectiveDraw(){
  for(let x=Math.floor((lens.x-800)/170)*170+80;x<lens.x+800;x+=170){const y=2985;if(objectVisible(x,y,0,100))items.push({y,draw:()=>billboard(x,y,()=>tree({x:0,y:0}),.8)})}
  for(const b of benches)items.push({y:b.y,draw:()=>billboard(b.x,b.y,()=>bench({x:0,y:0}))});
  for(const l of lamps)items.push({y:l.y,draw:()=>billboard(l.x,l.y,()=>lamp({x:0,y:0}))});
- for(const n of npcs)if(n.id!=='light')items.push({y:n.y,draw:()=>billboard(n.x,n.y,()=>drawNPC({...n,x:0,y:0}))});
+ for(const n of npcs)if(n.id!=='light')items.push({y:n.y,draw:()=>billboard(n.x,n.y,()=>storyActor(n))});
  for(const a of ambient){let p=ambientAt(a,time);if(objectVisible(p.x,p.y,0,90))items.push({y:p.y,draw:()=>billboard(p.x,p.y,()=>ambientActor(a,p),.78)});}
  items.push({y:player.y,draw:()=>billboard(player.x,player.y,()=>player3(),.84)});
  items.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
