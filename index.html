@@ -10,7 +10,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button><button id="photo">写真を撮る</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.27</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.28</div>
 <div id="photoModal" class="photo-modal" role="dialog" aria-label="旅の写真"><div class="photo-card"><img id="photoImg" alt="旅の写真"><p>写真を長押しして保存できます。</p><div class="photo-actions"><a id="photoSave" download="sunport-postcard.png">保存</a><button id="photoBack">散歩に戻る</button></div></div></div>
 <script>
 (()=>{
@@ -77,8 +77,9 @@ const npcs=[
   "y": 2695,
   "name": "竹清のおっちゃん",
   "lines": [
-   "いらっしゃい！ ……あ、今日は月曜日やけん、店は休みやで。",
-   "せっかく来てくれたのになあ。",
+   "この前な、わざわざ大阪から来たお客さんがおってな。",
+   "行きたい店がことごとく閉まっとって、一鶴でも一時間くらい待ったらしいわ。",
+   "気の毒やけど……今日はうちも定休日やで。",
    "また来まい！"
   ],
   "again": [
@@ -92,9 +93,11 @@ const npcs=[
   "name": "和菓子屋の店員",
   "lines": [
    "この間、香川のお菓子を選びに来た旅行客がいてね。",
-   "片思いしている人が香川出身で、故郷のお菓子を贈りたいんですって。",
-   "懐かしい味で、少しでもほっとしてもらえたらいいな、って。",
-   "木守や和三盆を一緒に選んだの。喜んでもらえたかなあ。"
+   "好きな人が香川出身で、懐かしい味で少しでもほっとしてもらいたいんですって。",
+   "その方とは、どういうご関係ですか？って聞いたらね。",
+   "「これから、です」って答えるの。",
+   "ふふっ。だから、気を遣わせないものを一緒に選んだのよ。",
+   "木守と、小さなお菓子弁当と、和三盆。喜んでもらえたかなあ。"
   ],
   "again": [
    "懐かしい味って、不思議よね。ひと口で、昔の景色が浮かぶことがあるの。"
@@ -102,8 +105,8 @@ const npcs=[
  },
  {
   "id": "poet",
-  "x": 832,
-  "y": 1535,
+  "x": 810,
+  "y": 1265,
   "name": "詩を書いている人",
   "lines": [
    "……『かたち』。",
@@ -124,8 +127,8 @@ const npcs=[
   "y": 1525,
   "name": "海を見ている人",
   "lines": [
-   "この間もここで、ずっと海を眺めていた旅の人がいたよ。",
-   "海の向こうから、何かを探しに来たような顔をしていたな。",
+   "今日の夕焼け、きれいだね。",
+   "同じ景色でも、見る人によって思い出が違うんだって。",
    "今日は風が気持ちいいね。少し座っていくといい。"
   ],
   "again": [
@@ -133,17 +136,44 @@ const npcs=[
   ]
  },
  {
-  "id": "light",
-  "x": 855,
-  "y": 393,
-  "name": "赤い灯台・せとしるべ",
+  "id": "paper",
+  "x": 670,
+  "y": 2070,
+  "name": "新聞を読むおじいさん",
   "lines": [
-   "赤い灯台のところまで来た。",
-   "いつか見たこの景色を、もう一度、誰かに見せたくなった。",
-   "ここまで歩いてきた道も、ちゃんと今日の思い出だ。"
+   "この前な、トキムネに一人で来た若い子がおってな。",
+   "わざわざカウンターに座って、ニコニコしながら、わしらの話を聞いとったんよ。",
+   "変わった子やったなあ。"
   ],
   "again": [
-   "もう少し、海を眺めていこう。"
+   "（新聞をめくりながら、隣のおじいさんと話している。）"
+  ]
+ },
+ {
+  "id": "oldfriend",
+  "x": 712,
+  "y": 2070,
+  "name": "話し好きなおじいさん",
+  "lines": [
+   "ああ、あの子な。",
+   "一人で来ても、誰かと同じ時間を過ごせるのが喫茶店のええところやろ。"
+  ],
+  "again": [
+   "ここも、風が気持ちええな。"
+  ]
+ },
+ {
+  "id": "mother",
+  "x": 790,
+  "y": 1425,
+  "name": "子どもと散歩中のお母さん",
+  "lines": [
+   "この間、栗林公園で一人で座っている人がいてね。",
+   "楽しそうに遊んでいる子どもたちを見て、ずっと笑っていたの。",
+   "なんだか、こっちまで嬉しくなっちゃった。"
+  ],
+  "again": [
+   "ほら、海がきらきらしてるよ。"
   ]
  }
 ];
@@ -1196,8 +1226,8 @@ function player3(){if(seated||petting){ctx.save();ctx.scale(1,seated ? .72 : .77
   {kind:'fish',path:[[783,910]],coat:'#637e89',hair:'#b3aba0',side:-1},
   {kind:'fish',path:[[928,730]],coat:'#9b846d',hair:'#5c5556',side:1},
   {kind:'fish',path:[[783,510]],coat:'#808d79',hair:'#99918a',side:-1},
-  {kind:'bike',path:[[806,1090],[806,450]],speed:77,offset:7,coat:'#b18777',hair:'#514d55'},
-  {kind:'bike',path:[[904,450],[904,1090]],speed:70,offset:2,coat:'#79939d',hair:'#5f555c'},
+  {kind:'bike',path:[[806,1090],[806,545]],speed:77,offset:7,coat:'#b18777',hair:'#514d55'},
+  {kind:'bike',path:[[904,545],[904,1090]],speed:70,offset:2,coat:'#79939d',hair:'#5f555c'},
   {kind:'walk',path:[[1000,2580],[1000,2400],[905,2250],[905,1970]],speed:82,offset:5,coat:'#a98b79',hair:'#4c474d',role:'runner'}
  ];
  function ambientAt(a,t){
@@ -1230,6 +1260,7 @@ function player3(){if(seated||petting){ctx.save();ctx.scale(1,seated ? .72 : .77
   {h:1.09,w:.88,hairStyle:'helmet',garment:'jacket',accessory:'',pants:'#4f5c69',skin:'#d7ad91'}
  ];
  ambient.forEach((a,i)=>Object.assign(a,characterLooks[i]||{h:1.04,w:.91,hairStyle:'cap',garment:'jacket',accessory:'',pants:'#495662',skin:'#e0b499'}));
+ Object.assign(ambient[2],{coat:'#46596a',hair:'#4b454b',hairStyle:'cap',garment:'coat',accessory:'',pants:'#444c5d',h:1.04,w:1});
  const characterCache=new WeakMap();
  function actorColor(a){
   if(!a.colors)a.colors={shadow:mix(a.coat,'#414952',.32),light:mix(a.coat,'#eee1ca',.35),hairLight:mix(a.hair,'#bda899',.27),skinShadow:mix(a.skin||'#e2b89b','#9f766b',.35)};
@@ -1347,6 +1378,10 @@ function ambientActor(a,p){
   ambientHuman(a,p);
  }
  const storyLooks={
+  paper:{kind:'wait',h:.92,w:1.06,coat:'#8c9c94',hair:'#a6a3a0',skin:'#d4ad93',pants:'#585d67',hairStyle:'part',garment:'coat',accessory:''},
+  oldfriend:{kind:'wait',h:.97,w:.99,coat:'#ae926f',hair:'#b2ada5',skin:'#d9b59b',pants:'#575765',hairStyle:'knit',garment:'longcoat',accessory:'scarf'},
+  mother:{kind:'wait',h:1.04,w:.90,coat:'#9d8395',hair:'#50444e',skin:'#e8bba1',pants:'#666579',hairStyle:'pony',garment:'longcoat',accessory:'tote'},
+  child:{kind:'wait',h:.62,w:.70,coat:'#d2ae75',hair:'#54454a',skin:'#efc4a6',pants:'#627888',hairStyle:'bob',garment:'puffer',accessory:''},
   poet:{kind:'wait',h:1.13,w:.98,coat:'#786578',hair:'#50414a',skin:'#dfb496',pants:'#46515e',hairStyle:'part',garment:'coat',accessory:''},
   sweets:{kind:'wait',h:1.04,w:.99,coat:'#c8a7a1',hair:'#66535b',skin:'#e6b99b',pants:'#6b5866',hairStyle:'bob',garment:'longcoat',accessory:''},
   vendor:{kind:'wait',h:1.02,w:1.12,coat:'#e2d4bd',hair:'#504749',skin:'#dcaf93',pants:'#555c65',hairStyle:'cap',garment:'jacket',accessory:'vest'},
@@ -1367,7 +1402,7 @@ function ambientActor(a,p){
    rect(-8,-18,16,6,'#efd0a0');rect(-5,-15,10,5,'#f5e1bc');rect(-6,-20,2,2,'#51464b');rect(4,-20,2,2,'#51464b');rect(-2,-15,4,2,'#4b4147');rect(-1,-12,2,1,'#986d62');
    rect(-7,-10,14,2,'#ad6770');rect(0,-8,2,3,'#e3bd80');return;
   }
-  const a=storyLooks[n.id];if(a){ambientHuman(a,{face:'down',moving:false,phase:0});if(n.id==='poet'){const shy=active?.id==='poet'&&dialogIndex>=3;if(shy){rect(-8,-38,4,2,'#dc8f88');rect(5,-38,4,2,'#dc8f88')}else{rect(-2,-26,13,10,'#77636d');rect(-1,-27,12,9,'#e7d5bb');rect(5,-27,1,8,'#ad8a83');rect(0,-24,4,1,'#baaaa1');rect(7,-23,3,1,'#baaaa1');linePx(11,-28,7,-22+Math.sin(time*5),'#63505d',1.3)}}if(n.id==='sweets'){rect(-8,-27,16,17,'#eee0cb');rect(-5,-24,10,2,'#bc8c84');rect(-4,-16,8,6,'#d0b6a6');rect(9,-13,9,10,'#b88283');rect(10,-12,7,2,'#e5c5b4')}if(n.id==='vendor'){rect(-6,-24,12,14,'#6e8290');rect(-5,-22,10,2,'#d6d9cc');rect(-3,-16,6,3,'#526e80')}}
+  const a=storyLooks[n.id];if(a){ambientHuman(a,{face:'down',moving:false,phase:0});if(n.id==='paper'){rect(-9,-25,18,13,'#b3aaa1');rect(-8,-25,16,11,'#ebdfcd');rect(0,-25,1,11,'#a7a097');for(let j=0;j<3;j++){rect(-6,-22+j*2,5,1,'#a19b9a');rect(2,-22+j*2,4,1,'#a19b9a')}}if(n.id==='mother'){ctx.save();ctx.translate(23,2);ambientHuman(storyLooks.child,{face:Math.sin(time*.9)>0?'down':'left',moving:true,phase:time*2});ctx.restore()}if(n.id==='poet'){const shy=active?.id==='poet'&&dialogIndex>=3;if(shy){rect(-8,-38,4,2,'#dc8f88');rect(5,-38,4,2,'#dc8f88')}else{rect(-2,-26,13,10,'#77636d');rect(-1,-27,12,9,'#e7d5bb');rect(5,-27,1,8,'#ad8a83');rect(0,-24,4,1,'#baaaa1');rect(7,-23,3,1,'#baaaa1');linePx(11,-28,7,-22+Math.sin(time*5),'#63505d',1.3)}}if(n.id==='sweets'){rect(-8,-27,16,17,'#eee0cb');rect(-5,-24,10,2,'#bc8c84');rect(-4,-16,8,6,'#d0b6a6');rect(9,-13,9,10,'#b88283');rect(10,-12,7,2,'#e5c5b4')}if(n.id==='vendor'){rect(-6,-24,12,14,'#6e8290');rect(-5,-22,10,2,'#d6d9cc');rect(-3,-16,6,3,'#526e80')}}
  }
  function ferrySprite(x,y,w,dir,clock){
   const h=w*.21,bob=Math.sin(clock*.65+x*.02)*.9;y+=bob;
@@ -1467,9 +1502,9 @@ function nearActors(){
   if(actor.kind==='fish'){const caught=(talkCounts.get('ambient'+i)||0)%3===2;n={name:'釣り人',caught,lines:['今日はなかなか釣れんねえ。','でも、海を見てるだけでも楽しいんよ。'],again:caught?['おっ！ きたきた！','（小さな魚が、夕陽を受けてきらっと光った。）']:['おっ！ ……あ、逃げられた。']};}
   else if(actor.kind==='bike')n={name:'自転車の人',lines:['こんにちは！ 風が気持ちいいね。'],again:['気をつけて、いい散歩を！']};
   else if(actor.role==='runner')n={name:'ランニング中の人',lines:['こんにちは！ 夕方の海沿い、走るには最高！'],again:['また会ったね！ もうひと往復してくるよ。']};
-  else if(i===2)n={name:'駅前で休んでいる人',lines:['前に、朝早く大阪から高松に来た人がいたよ。','駅に着いてから、しばらくぼーっと立っていたな。','旅って、何でもない風景が特別になることがあるね。'],again:['おかえりなさい、って言いたくなる街だよね。']};
-  else if(i===6)n={name:'カメラを持った旅人',lines:['すみません、写真を一枚お願いできますか？','（海を背景に、写真を撮った。）','ありがとう！ きれいな色だね。'],again:['いい写真が撮れたよ。ありがとう！']};
-  if(n)out.push({...n,id:'ambient'+i,x:p.x,y:p.y,actor,pose:{...p,moving:false}});
+  else if(i===2){n=finished?{id:'stationReturn',name:'駅員さん',lines:['お帰りですか？','楽しい一日だったなら、何よりです。','また、いつでも帰ってきてくださいね。'],again:['今日も、お疲れさまでした。']}:{name:'駅員さん',lines:['おかえりなさい。高松へようこそ。','海は駅を出て、まっすぐ北の方ですよ。','どうぞ、ごゆっくり。'],again:['いってらっしゃい。']};}
+  else if(i===6)n={name:'カメラを持った旅人',lines:['海が、雲に砕かれた光を拾い集めているみたいだ。','この前、ここで会った人がそう言ってたんだ。','面白い表現だよね。','すみません、写真を一枚お願いできますか？','（海を背景に、写真を撮った。）','ありがとう！ きれいな色だね。'],again:['いい写真が撮れたよ。ありがとう！']};
+  if(n)out.push({...n,id:n.id||'ambient'+i,x:p.x,y:p.y,actor,pose:{...p,moving:false}});
  }
  for(let i=0;i<benches.length;i++){const b=benches[i];out.push({id:'seat'+i,x:b.x,y:b.y+23,name:'海辺のベンチ',action:'sit',bench:b})}
  return out;
