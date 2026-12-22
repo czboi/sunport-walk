@@ -9,7 +9,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.19</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.20</div>
 <script>
 (()=>{
 'use strict';
@@ -748,10 +748,142 @@ function arena3(b){
  wall3(cx-36,fy+1,0,72,22,'#4c727d');for(let i=0;i<4;i++)wall3(cx-35+i*18,fy+1.4,1,2,20,'#c5d1cf');
  uprightText(b.name,cx,fy+2,43,17,'#f6ede0');
 }
+// Shared facade elements. The footprint stays fixed; building masses and facade rhythms vary.
+function buildingGrid(b,x,y,w,z0,z1,stepX,stepZ,palette,trim,style='normal'){
+ const k=project3(x+w/2,y,(z0+z1)/2)?.k||0;if(!k)return;
+ const far=k<.40,dx=stepX*(far?2:1),dz=stepZ*(far?2:1);
+ let cache=b.detailColors||(b.detailColors=new Map());
+ for(let z=z0;z<z1-3;z+=dz)for(let xx=x;xx<x+w-3;xx+=dx){
+  let key=xx+':'+z+':'+palette[0],col=cache.get(key);
+  if(!col){col=mix(palette[0],palette[1],.16+grain(Math.round(xx),z,19)*.55);cache.set(key,col)}
+  wall3(xx,y,z,Math.min(dx-3,x+w-xx),Math.min(dz-3,z1-z),col);
+  if(!far&&style==='normal')wall3(xx,y+.2,z+Math.min(dz-3,z1-z),Math.min(dx-3,x+w-xx),1.5,trim);
+ }
+}
+function roundPavilion(cx,cy,rx,ry,height){
+ const ring=ringPoints(cx,cy,rx,ry,14),faces=[];
+ floorEllipse(cx,cy,rx+3,ry+3,'#c1b8ae',.2);
+ for(let i=0;i<ring.length;i++){const p=ring[i],q=ring[(i+1)%ring.length],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+  if((mx-cx)*(lens.x-cx)+(my-cy)*(lens.y-cy)>0)faces.push({p,q,d:my})}
+ faces.sort((a,b)=>a.d-b.d);for(const f of faces){let p=f.p,q=f.q;
+  face3([[...p,0],[...q,0],[...q,height],[...p,height]],'#7893a0');
+  for(let z=8;z<height;z+=12)face3([[...p,z],[...q,z],[...q,z+1.5],[...p,z+1.5]],'#cbd0cb');
+  wall3(p[0]-.6,p[1],0,1.2,height,'#d9d9d0');
+ }
+ floorEllipse(cx,cy,rx+3,ry+3,'#a5a9ab',height);
+ floorEllipse(cx,cy,rx+4,ry+4,'#e1d9ce',height+2);
+}
+function symbol3(b){
+ const {x,y,w,h}=b,f=y+h,baseH=64,tw=w*.63,tower={x:x+4,y:y+3,w:tw,h:h*.76},tF=tower.y+tower.h,ht=245;
+ // Distinct tower mass, adjoining lower hall and the cylindrical Olive Tower.
+ const hall={x:x+tw+3,y:y+5,w:w-tw-7,h:h-8};
+ box3(hall,baseH,'#c4c3bd','#8f999d','#d6cfc4');
+ buildingGrid(b,hall.x+4,hall.y+hall.h+.5,hall.w-8,12,baseH-8,13,12,['#678696','#a6bdc1'],'#d5d6ce');
+ wall3(hall.x+3,hall.y+hall.h+1,0,hall.w-6,11,'#627b87');
+ box3(tower,ht,'#899ea9','#6d8495','#c1c3c2');
+ // Narrow pale vertical fins and horizontal glass rows, unlike hotel window modules.
+ buildingGrid(b,tower.x+5,tF+.5,tower.w-10,25,ht-16,12,10,['#688a9f','#b1c2c7'],'#c7cfce','flat');
+ for(let xx=tower.x+2;xx<tower.x+tower.w-1;xx+=19)wall3(xx,tF+1,24,2.5,ht-39,'#d4d5d0');
+ for(let z=28;z<ht-12;z+=13)wall3(tower.x+1,tF+.9,z,tower.w-2,1,'#b9c8ca');
+ // Taller mechanical penthouse and slim antenna silhouettes.
+ const cap={x:tower.x+9,y:tower.y+6,w:tower.w-18,h:tower.h-12};
+ floor3(tower.x,tower.y,tower.w,tower.h,'#d4d3ca',ht);floor3(cap.x,cap.y,cap.w,cap.h,'#b9c4c4',ht+9);wall3(cap.x,cap.y+cap.h,ht,cap.w,9,'#9caeb4');face3([[cap.x,cap.y,ht],[cap.x,cap.y+cap.h,ht],[cap.x,cap.y+cap.h,ht+9],[cap.x,cap.y,ht+9]],'#899ba5');
+ wall3(tower.x+tower.w*.55,tower.y+tower.h*.45,ht+8,2,20,'#7d8891');
+ roundPavilion(x+w*.58,f-15,23,19,48);
+ const bridge={x:tower.x+tower.w-4,y:f-21,w:w*.32,h:15};
+ box3(bridge,25,'#c3c7c4','#91a3a7','#e1dad0');
+ uprightText('高松シンボルタワー',tower.x+tower.w/2,tF+1,ht-10,15,'#fff2df');
+ uprightText('SYMBOL TOWER',x+w*.54,f+1,18,12,'#f0e1d0');
+}
+function hotel3(b){
+ const {x,y,w,h}=b,f=y+h,ht=173,main={x:x+6,y:y+4,w:w-12,h:h*.73},mf=main.y+main.h;
+ // The pale hotel tower has an arched roofline and vertical guest-room window bands.
+ box3(main,ht,'#e4ded4','#b1b7b8','#d5d1c8');
+ buildingGrid(b,main.x+11,mf+.4,main.w-22,32,ht-9,18,13,['#728c9c','#adc0bf'],'#e0ded5');
+ for(let xx=main.x+2;xx<main.x+main.w;xx+=34)wall3(xx,mf+.9,25,5,ht-31,'#f0e6da');
+ for(let i=0;i<16;i++){let u=i/16,v=(i+1)/16,ax=main.x+main.w*u,bx=main.x+main.w*v,za=ht+13*Math.sin(Math.PI*u),zb=ht+13*Math.sin(Math.PI*v);
+  face3([[ax,main.y,za],[bx,main.y,zb],[bx,mf,zb],[ax,mf,za]],'#e1d8cb');
+  face3([[ax,mf,ht],[bx,mf,ht],[bx,mf,zb],[ax,mf,za]],'#cfc7be')}
+ // Separate rounded entrance glass pavilion and sheltered entrance.
+ const podium={x:x+1,y:f-35,w:w-2,h:35};
+ box3(podium,30,'#e5dfd3','#b1b8ba','#d4c8bb');
+ buildingGrid(b,podium.x+5,f+.5,podium.w-10,5,27,16,12,['#728a99','#aec4c1'],'#d8dcd3');
+ roundPavilion(x+w*.72,f-11,27,20,36);
+ face3([[x+13,f+9,23],[x+w*.58,f+9,23],[x+w*.58,f-1,26],[x+13,f-1,26]],'#ddd3c6');
+ wall3(x+14,f+9,21,w*.5,2,'#a1a9aa');
+ for(let xx of [x+15,x+w*.55])wall3(xx,f+8,0,2.5,22,'#c7c7c1');
+ uprightText('CLEMENT',x+w/2,mf+1,ht-7,19,'#f6eee2');
+ uprightText('JR HOTEL CLEMENT',x+w*.38,f+9,26,11,'#f7ede0');
+}
+function orne3(b){
+ const {x,y,w,h}=b,f=y+h,ht=79;
+ box3(b,ht,'#79a0a6','#849d9c','#c6c8bc');
+ // Four-storey retail facade with fluid white horizontal contours.
+ buildingGrid(b,x+8,f+.5,w-16,9,ht-3,17,17,['#668e9d','#acc3bc'],'#c6d0c8','flat');
+ for(let row=0;row<4;row++){const z=13+row*17,segments=20;
+  for(let i=0;i<segments;i++){let u=i/segments,v=(i+1)/segments,ax=x+w*u,bx=x+w*v,za=z+3.4*Math.sin((u*1.7+row*.11)*Math.PI),zb=z+3.4*Math.sin((v*1.7+row*.11)*Math.PI);
+   face3([[ax,f+1,za],[bx,f+1,zb],[bx,f+1,zb+3],[ax,f+1,za+3]],'#eee6d8');
+  }
+ }
+ // Central entrance, vertical glass ribs and rooftop lawn glimpsed from the high camera.
+ wall3(x+w*.36,f+1.7,0,w*.28,35,'#607e8c');
+ for(let i=0;i<5;i++)wall3(x+w*.37+i*w*.053,f+2,0,1.6,31,'#d4d9d0');
+ floor3(x+12,y+12,w-24,h-24,'#98a58b',ht+.3);
+ for(let i=0;i<4;i++)floor3(x+22+i*(w-44)/4,y+h*.44,(w-44)/4-4,8,'#d7cdbb',ht+.6);
+ wall3(x+w*.23,f+2,ht-13,w*.54,12,'#e0e4db');
+ uprightText('TAKAMATSU ORNE',x+w/2,f+2.6,ht-5,18,'#486778');
+}
+function terminal3(b){
+ const {x,y,w,h}=b,cx=x+w/2,cy=y+h/2,f=y+h,ht=82;
+ // White port terminal, rounded upper glass front, broad circulation deck.
+ box3(b,35,'#e2ded5','#b9c1c2','#d1d0c9');
+ buildingGrid(b,x+7,f+.4,w-14,8,29,17,12,['#698d9d','#adc5c8'],'#d8ded8');
+ const ring=ringPoints(cx,cy,w*.48,h*.45,20),facets=[];
+ for(let i=0;i<ring.length;i++){const p=ring[i],q=ring[(i+1)%ring.length],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if((mx-cx)*(lens.x-cx)+(my-cy)*(lens.y-cy)>0)facets.push({p,q,d:my})}
+ facets.sort((a,b)=>a.d-b.d);
+ for(const a of facets){let p=a.p,q=a.q;face3([[...p,34],[...q,34],[...q,ht],[...p,ht]],'#a7bac0');
+  for(let z=39;z<ht-7;z+=15){face3([[...p,z],[...q,z],[...q,z+10],[...p,z+10]],'#7099aa');face3([[...p,z+10],[...q,z+10],[...q,z+13],[...p,z+13]],'#e1e2d9')}
+  wall3(p[0]-.7,p[1],34,1.4,ht-34,'#dfe2d9');
+ }
+ floorEllipse(cx,cy,w*.49,h*.46,'#e7dfd2',ht);
+ floorEllipse(cx,cy,w*.43,h*.40,'#c5cdd0',ht+2);
+ face3([[x+4,f+10,26],[x+w-4,f+10,26],[x+w-4,f,30],[x+4,f,30]],'#eeebe0');
+ for(let xx=x+10;xx<x+w;xx+=34)wall3(xx,f+9,0,2,26,'#c4d2d2');
+ uprightText('TAKAMATSU',cx,cy+h*.45+1,ht-2,16,'#f6eee0');
+ uprightText('高松港旅客ターミナル',cx,f+11,29,11,'#5a7584');
+}
+function chikusei3(b){
+ const {x,y,w,h}=b,f=y+h,ht=72,shopL=x+18,shopR=x+w*.78,sw=shopR-shopL;
+ // Familiar neighbourhood storefront: two storeys, light walls, grey flat roof.
+ box3(b,ht,'#d6c9bd','#a6a4a0','#988f89');
+ // Small upper windows, shallow ledges, vertical downpipe.
+ for(let xx=x+21;xx<x+w-22;xx+=47){wall3(xx,f+.4,48,34,17,'#777f86');wall3(xx+2,f+.6,50,30,13,'#a3b2b3');wall3(xx+18,f+.8,48,1,17,'#d2c9ba');wall3(xx-1,f+1,46,36,2,'#e3d8c9')}
+ wall3(x+w*.94,f+.6,2,3,68,'#8c8a83');
+ // Rich red fabric awning and hand-lettered name, white noren below it.
+ const aw=f+15;
+ face3([[shopL,aw,34],[shopR,aw,34],[shopR,f,45],[shopL,f,45]],'#ad474d');
+ wall3(shopL,aw,27,sw,8,'#9d373f');wall3(shopL,aw+.2,34,sw,2,'#d5756a');
+ uprightText('セルフうどんの店　ちくせい',shopL+sw/2,aw+.4,32,16,'#fff0d9');
+ wall3(shopL+4,f+.7,0,sw-8,28,'#4d5e68');
+ const glassW=(sw-12)/4;
+ for(let i=0;i<4;i++){let xx=shopL+6+i*glassW;wall3(xx,f+1,2,glassW-2,25,'#819a9d');wall3(xx+1,f+1.2,3,glassW*.28,22,'#a9baba');wall3(xx+glassW*.65,f+1.4,10,2,7,'#d5d0c0');wall3(xx,f+1.4,27,glassW,1.5,'#cfc8b7')}
+ for(let i=0;i<5;i++){let xx=shopL+5+i*(sw-10)/5,nw=(sw-10)/5-1;wall3(xx,f+6,19,nw,9+(i%2),i%2?'#e9d9bf':'#f1e4cc');wall3(xx+nw-2,f+6.2,19,1,6,'#c7b8a5')}
+ uprightText('うどん',shopL+sw*.25,f+6.5,24,12,'#745051');uprightText('揚物',shopL+sw*.72,f+6.5,24,12,'#745051');
+ // Monday-closed sign is the deliberate personal Easter egg, prominently on glass.
+ const sx=shopL+sw*.64;
+ wall3(sx,f+7,5,sw*.25,15,'#f0d79e');wall3(sx+1,f+7.3,17,sw*.25-2,1,'#af5553');
+ uprightText('月曜定休',sx+sw*.125,f+7.7,13,15,'#a74045');
+ // Narrow side door, upstairs stair silhouette and tactile paving at the storefront.
+ wall3(shopR+9,f+.6,0,w*.16,33,'#9b9a92');wall3(shopR+17,f+1,3,w*.11,27,'#606e73');
+ for(let i=0;i<5;i++){let xx=shopR+8+i*10;floor3(xx,f+3+i*2,10,12,'#bab3a6',i*1.8);wall3(xx,f+15+i*2,0,10,i*1.8,'#9d978d')}
+ floor3(shopL,f+16,sw,10,'#bda675');for(let xx=shopL+3;xx<shopR-4;xx+=6)floor3(xx,f+19,3,3,'#ecd598',.6);
+}
+
 function landmark3(b){
  if(b.type==='light'){tower3(b);return}
  if(b.type==='station'){if(objectVisible(b.x+b.w/2,b.y+b.h,45,350))station3(b);return}
  if(b.type==='arena'){if(objectVisible(b.x+b.w/2,b.y+b.h,55,350))arena3(b);return}
+ const custom={symbol:symbol3,hotel:hotel3,orne:orne3,terminal:terminal3,chikusei:chikusei3}[b.type];if(custom){if(objectVisible(b.x+b.w/2,b.y+b.h,(b.ht||90)*.5,350))custom(b);return}
  const x=b.x,y=b.y,w=b.w,h=b.h,f=y+h,ht=b.type==='arena'?95:b.type==='symbol'?245:b.type==='hotel'?175:b.type==='terminal'?81:b.type==='station'?68:b.type==='orne'?85:88;
  if(!objectVisible(x+w/2,f,ht*.5,350))return;
  let col=b.type==='chikusei'?'#c6b8af':b.type==='hotel'?'#eee0d4':b.type==='arena'?'#e0d8d2':'#b1c0c6';
