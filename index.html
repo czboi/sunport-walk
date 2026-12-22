@@ -9,7 +9,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.7</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.8</div>
 <script>
 (()=>{
 'use strict';
@@ -20,11 +20,11 @@ const spawn={x:855,y:2640},player={...spawn,face:'down',step:0};
 let keys={},held={},route=[],time=0,last=0,visited=new Set(),active=null,dialogIndex=0,finished=false,sound=false,audio=null;
 let camera={x:WEST,y:0,w:960,h:576,zoom:1};
 let scene=null,sceneTime=0,sceneLatch=null;
-const viewpoints=[{id:'plaza',x:572,y:1450,r:60,title:'せとシーパレット'},{id:'lighthouse',x:855,y:579,r:64,title:'赤灯台・せとしるべ'}];
+const viewpoints=[{id:'plaza',x:572,y:1450,r:60,title:'せとシーパレット'},{id:'lighthouse',x:855,y:393,r:64,title:'赤灯台・せとしるべ'}];
 // North-up compressed reconstruction: anchors reference geographic locations.
 // Coordinates are approximate; path widths are widened for playability.
 const coast=[[135,2820],[1710,2820],[1710,2410],[1370,2410],[1370,2220],[1280,2220],[1280,1930],[1185,1810],[1185,1650],[1210,1560],[1110,1380],[1000,1230],[960,1090],[750,1090],[660,1250],[620,1380],[550,1520],[400,1640],[190,1780],[110,1950],[135,2360]];
-const pierA={x:855,y:1140},pierB={x:855,y:520},pierR=86,pierEndRadius=120;
+const pierA={x:855,y:1140},pierB={x:855,y:334},pierR=86,pierEndRadius=120;
 const palette={x:590,y:1450,rx:146,ry:116};
 const buildings=[
  {x:310,y:2580,w:300,h:135,ht:90,type:'station',name:'JR高松駅',roof:'#7f8f95',wall:'#acc1c7',trim:'#4b6c7d'},
@@ -34,7 +34,7 @@ const buildings=[
  {x:1050,y:2260,w:180,h:128,ht:190,type:'hotel',name:'JRホテルクレメント高松',roof:'#a9c2c4',wall:'#dfded1',trim:'#99acb2'},
  {x:1090,y:1980,w:150,h:115,ht:100,type:'terminal',name:'高松港旅客ターミナル',roof:'#e1dfd3',wall:'#d5dcd5',trim:'#6d96a3'},
  {x:230,y:1780,w:385,h:215,ht:130,type:'arena',name:'あなぶきアリーナ香川',roof:'#dfded5',wall:'#b5c4c1',trim:'#899da5'},
- {x:830,y:471,w:51,h:64,ht:92,type:'light',name:'',roof:'#8e4550',wall:'#b84852',trim:'#663c50'}
+ {x:833,y:309,w:44,h:42,ht:104,type:'light',name:'',roof:'#8e4550',wall:'#b84852',trim:'#663c50'}
 ];
 const parks=[
  {x:170,y:2060,w:230,h:105},
@@ -52,7 +52,7 @@ const npcs=[
  {id:'cat',x:690,y:1710,name:'海辺のねこ',lines:['にゃあ。ここは風が気持ちいいね。','急いで歩かなくても大丈夫。海はいつでもここにあるよ。','……にゃ。']},
  {id:'vendor',x:1400,y:2695,name:'うどん屋さん',lines:['いらっしゃい！ お散歩の途中かな？','うどんは、あったかいのも冷たいのもおいしいよ。','おいしいものって、だれかに話したくなるよね。']},
  {id:'bench',x:665,y:1525,name:'海を見ている人',lines:['今日の夕焼け、きれいだね。','同じ景色でも、見る人によって思い出が違うんだって。','しばらく座って、波の音を聞いていこう。']},
- {id:'light',x:855,y:579,name:'赤い灯台・せとしるべ',lines:['赤い灯台のところまで来た。','夕日が海に落ちて、風が少しだけ冷たくなった。','ここまで歩いてきた道も、ちゃんと今日の思い出だ。','またいつか、ここへ来よう。']}
+ {id:'light',x:855,y:393,name:'赤い灯台・せとしるべ',lines:['赤い灯台のところまで来た。','夕日が海に落ちて、風が少しだけ冷たくなった。','ここまで歩いてきた道も、ちゃんと今日の思い出だ。','またいつか、ここへ来よう。']}
 ];
 const solids=[...buildings.map(b=>({x:b.x,y:b.y,w:b.w,h:b.h})),...trees.map(t=>({x:t.x-10,y:t.y-9,w:20,h:22})),...benches.map(b=>({x:b.x-22,y:b.y-6,w:44,h:15}))];
 function inside(x,y,r,p=0){return x>=r.x+p&&x<=r.x+r.w-p&&y>=r.y+p&&y<=r.y+r.h-p}
@@ -245,31 +245,36 @@ function landmark(b){
 function building(b){
  if(b.type==='chikusei'){chikusei(b);return;}
  if(b.type!=='light'){landmark(b);return;}
- const {x,y,w,h,ht,roof,wall,trim,type,name}=b,bottom=y+h,top=y-ht;
- if(type==='light'){
-   oval(x+w/2,bottom+4,67,15,'#324b5c55');rect(x+9,y+20,w-18,60,'#9b7e79');rect(x+22,top+25,w-44,bottom-top-40,'#a73e49');
-   rect(x+39,top+26,16,bottom-top-40,'#d9796b');rect(x+80,top+26,14,bottom-top-40,'#8e3849');
-   for(let j=top+44;j<bottom-22;j+=28)rect(x+23,j,w-46,3,'#7e3947');
-   rect(x+15,top+9,w-30,24,'#eb9c87');rect(x+12,top+2,w-24,10,'#754251');rect(x+48,top-9,35,11,'#526273');rect(x+52,bottom-41,25,29,'#633c4d');
-   if(time>65){oval(x+w/2,top+22,65,30,'rgba(255,177,117,'+Math.min(.3,(time-65)/240)+')');rect(x+22,top+16,w-44,9,'#ffd494')}
-   return;
+ // Setoshirube: slim faceted steel tower enclosed in red translucent glass blocks.
+ const cx=b.x+b.w/2,base=b.y+b.h,top=b.y-b.ht,bodyTop=top+21,bodyBottom=base-10;
+ const glow=clamp((time-48)/130,0,1);
+ oval(cx+5,base+5,39,11,'#40586255');
+ // Short concrete plinth, not a broad lower building.
+ poly([[cx-21,base-10],[cx-15,base-16],[cx+15,base-16],[cx+23,base-10],[cx+20,base],[cx-20,base]],'#8e8b89');
+ // The main octagonal tower is almost constant in width and entirely red, with three visible facets.
+ const sideL=cx-19,frontL=cx-12,frontR=cx+12,sideR=cx+19;
+ poly([[sideL,bodyTop+3],[frontL,bodyTop],[frontL,bodyBottom],[sideL,bodyBottom-4]],mix('#a43d4b','#f06b58',glow));
+ rect(frontL,bodyTop,24,bodyBottom-bodyTop,mix('#bf4c53','#ff8462',glow));
+ poly([[frontR,bodyTop],[sideR,bodyTop+3],[sideR,bodyBottom-4],[frontR,bodyBottom]],mix('#783a48','#ce4a4b',glow));
+ // Individual small glass panes and red structural grid. The whole shaft glows after sunset.
+ for(let yy=bodyTop+2;yy<bodyBottom-2;yy+=6){
+   for(let col=0;col<4;col++){let xx=frontL+1+col*6;let light=(Math.floor(yy/6)+col*3)%5;rect(xx,yy,5,4,mix(light<2?'#de6a65':'#c75a5e',light<2?'#ffb181':'#fa725e',glow));}
+   rect(sideL+1,yy+1,5,4,mix('#b94f59','#ee7968',glow));
+   rect(frontR+1,yy+1,5,4,mix('#974651','#d95a58',glow));
+   rect(sideL,yy+4,38,1,mix('#8d3d4c','#c94f50',glow));
  }
- // Roof above the rear wall and a visible front facade give the 3/4 view.
- poly([[x+20,bottom],[x+w+42,bottom],[x+w+62,bottom+23],[x+30,bottom+23]],'#52666b35');
- rect(x,y,w,h,wall);
- poly([[x+w,y],[x+w+22,y-16],[x+w+22,bottom-15],[x+w,bottom]],trim);
- rect(x,y-ht*.52,w,ht*.52+8,trim);
- poly([[x-10,y-ht*.56],[x+20,top],[x+w+26,top],[x+w+34,y-ht*.56]],roof);
- rect(x-10,y-ht*.56,w+44,9,trim);
- for(let px=x+38;px<x+w-22;px+=83){
-   rect(px,y+24,53,43,'#526b79');rect(px+5,y+28,43,31,'#95b2bb');rect(px+26,y+29,3,31,'#d0d6cf');rect(px+4,y+61,47,5,'#e0cdb0');
- }
- const doorx=x+w/2-25;rect(doorx,bottom-50,50,50,trim);rect(doorx+5,bottom-46,40,29,'#9db4b7');rect(doorx+23,bottom-45,3,45,'#646a68');
- if(type==='cafe'||type==='udon'||type==='kiosk'){
-   rect(x+9,y+7,w-18,15,'#eed6b6');for(let i=x+9;i<x+w-18;i+=32)rect(i,y+7,15,15,roof);
-   rect(x+w*.11,y-25,w*.78,31,trim);
- }
- if(name)label(name,x+w/2,(type==='station'?y-12:y-5),type==='station'?25:19);
+ // Five steel-frame floor divisions, still red rather than contrasting white stripes.
+ for(let i=1;i<5;i++){let yy=Math.round(bodyTop+(bodyBottom-bodyTop)*i/5);rect(sideL,yy,38,2,mix('#883a4a','#c7474d',glow));rect(frontL,yy-1,24,1,'#d67873')}
+ // Narrow vertical entry on the lower tower.
+ rect(cx-6,bodyBottom-20,12,20,'#703e49');rect(cx-4,bodyBottom-18,8,15,'#a95458');rect(cx+2,bodyBottom-11,1,3,'#dfc1a8');
+ // Circular gallery with metal guardrail and a squat all-red lantern, no peaked roof.
+ oval(cx,bodyTop+3,24,5,'#6a4e54');rect(cx-22,bodyTop-4,44,5,'#914a52');
+ for(let k=-20;k<=20;k+=5)rect(cx+k,bodyTop-14,1,11,'#66565a');
+ rect(cx-22,bodyTop-14,44,2,'#6f535a');
+ rect(cx-11,top+1,22,13,'#a84d53');rect(cx-8,top+2,16,10,mix('#cf7b77','#ffd29d',glow));
+ for(let xx=cx-7;xx<cx+9;xx+=5)rect(xx,top+2,1,10,'#a6575c');
+ oval(cx,top+1,14,4,'#754a53');rect(cx-2,top-6,4,5,'#64575e');
+ if(glow>0){oval(cx,bodyTop+8,26,8,'rgba(255,122,91,'+(.13*glow)+')');rect(cx-6,top+4,12,5,mix('#d98b82','#ffe0a4',glow))}
 }
 function tree(t){const {x,y}=t;oval(x+8,y+10,24,10,'#526d6950');rect(x-5,y-38,10,48,'#7b6952');rect(x-27,y-61,54,32,'#658d75');rect(x-20,y-76,42,47,'#779b7c');rect(x-10,y-82,29,25,'#91ad89');rect(x-31,y-45,18,19,'#527c70');rect(x+18,y-47,17,18,'#597f71');rect(x-12,y-69,17,10,'#a0b78e')}
 function bench(b){const {x,y}=b;rect(x-27,y-13,54,10,'#987358');rect(x-25,y-2,50,12,'#ba9970');rect(x-22,y+10,5,7,'#66716c');rect(x+17,y+10,5,7,'#66716c')}
