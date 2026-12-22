@@ -9,57 +9,57 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た架空のピクセルワールド · v0.5</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.6</div>
 <script>
 (()=>{
 'use strict';
 const C=document.querySelector('#game'),ctx=C.getContext('2d');
-const W=3200,H=2400,WEST=820, CELL=20, cols=W/CELL,rows=H/CELL;
+const W=1920,H=2880,WEST=0, CELL=20, cols=W/CELL,rows=H/CELL;
 const el=id=>document.getElementById(id);
-const spawn={x:1580,y:2220},player={...spawn,face:'down',step:0};
+const spawn={x:790,y:2640},player={...spawn,face:'down',step:0};
 let keys={},held={},route=[],time=0,last=0,visited=new Set(),active=null,dialogIndex=0,finished=false,sound=false,audio=null;
 let camera={x:WEST,y:0,w:960,h:576,zoom:1};
 let scene=null,sceneTime=0,sceneLatch=null;
-const viewpoints=[{id:'plaza',x:1910,y:1120,r:86,title:'夕陽の広場'},{id:'lighthouse',x:2600,y:285,r:66,title:'赤灯台・せとしるべ'}];
-const areas=[
- {x:WEST,y:1000,w:2340,h:1360},
- {x:2510,y:178,w:180,h:880},
- {x:2440,y:110,w:320,h:155}
-];
+const viewpoints=[{id:'plaza',x:572,y:1450,r:60,title:'せとシーパレット'},{id:'lighthouse',x:1460,y:290,r:60,title:'赤灯台・せとしるべ'}];
+// North-up compressed reconstruction: anchors reference geographic locations.
+// Coordinates are approximate; path widths are widened for playability.
+const coast=[[180,2820],[1650,2820],[1650,2460],[1245,2460],[1245,2260],[1130,2260],[1130,1960],[1050,1840],[1080,1650],[1210,1560],[1110,1380],[950,1230],[905,1100],[800,1100],[660,1250],[620,1380],[550,1520],[445,1640],[225,1780],[150,1950],[180,2360]];
+const pierA={x:855,y:1140},pierB={x:1510,y:220},pierR=43;
+const palette={x:590,y:1450,rx:146,ry:116};
 const buildings=[
- {x:860,y:2165,w:610,h:135,ht:122,type:'station',name:'高松駅',roof:'#688695',wall:'#b3c6c6',trim:'#466b80'},
- {x:1055,y:1820,w:320,h:148,ht:116,type:'chikusei',name:'ちくせい',roof:'#94908a',wall:'#c4bcb0',trim:'#6a6865'},
- {x:2070,y:1810,w:340,h:155,ht:114,type:'cafe',name:'喫茶 しおかぜ',roof:'#9b7363',wall:'#d3b394',trim:'#6c655b'},
- {x:2550,y:1610,w:420,h:165,ht:148,type:'city',name:'',roof:'#a39a89',wall:'#cabda5',trim:'#7a8588'},
- {x:1800,y:1310,w:300,h:125,ht:82,type:'kiosk',name:'港の売店',roof:'#6c9388',wall:'#bfd0b1',trim:'#5d7d75'},
- {x:2110,y:1455,w:260,h:118,ht:85,type:'kiosk',name:'',roof:'#9b7468',wall:'#dfc1a0',trim:'#776a61'},
- {x:2535,y:139,w:130,h:80,ht:122,type:'light',name:'',roof:'#8e4550',wall:'#b84852',trim:'#663c50'}
+ {x:430,y:2550,w:300,h:135,ht:90,type:'station',name:'JR高松駅',roof:'#7f8f95',wall:'#acc1c7',trim:'#4b6c7d'},
+ {x:430,y:2395,w:290,h:110,ht:94,type:'orne',name:'TAKAMATSU ORNE',roof:'#6a7c84',wall:'#b3c4c9',trim:'#58737e'},
+ {x:250,y:2160,w:320,h:148,ht:116,type:'chikusei',name:'ちくせい',roof:'#94908a',wall:'#c4bcb0',trim:'#6a6865'},
+ {x:610,y:2165,w:210,h:112,ht:260,type:'symbol',name:'高松シンボルタワー',roof:'#879292',wall:'#b1a495',trim:'#7d8d91'},
+ {x:915,y:2245,w:180,h:128,ht:190,type:'hotel',name:'JRホテルクレメント高松',roof:'#a9c2c4',wall:'#dfded1',trim:'#99acb2'},
+ {x:945,y:1980,w:150,h:115,ht:100,type:'terminal',name:'高松港旅客ターミナル',roof:'#e1dfd3',wall:'#d5dcd5',trim:'#6d96a3'},
+ {x:245,y:1780,w:420,h:235,ht:130,type:'arena',name:'あなぶきアリーナ香川',roof:'#dfded5',wall:'#b5c4c1',trim:'#899da5'},
+ {x:1485,y:177,w:51,h:64,ht:92,type:'light',name:'',roof:'#8e4550',wall:'#b84852',trim:'#663c50'}
 ];
 const parks=[
- {x:1120,y:1420,w:440,h:288},
- {x:1730,y:1480,w:290,h:220},
- {x:2700,y:1850,w:340,h:320},
- {x:865,y:1065,w:525,h:230},
- {x:855,y:1490,w:225,h:230}
+ {x:225,y:2018,w:280,h:105},
+ {x:690,y:1800,w:275,h:105},
+ {x:710,y:1590,w:230,h:100},
+ {x:250,y:2440,w:150,h:200},
+ {x:1140,y:2480,w:260,h:220}
 ];
 const trees=[];
-for(const p of parks)for(let j=0;j<2;j++)for(let i=0;i<3;i++)trees.push({x:p.x+52+i*(p.w-105)/2,y:p.y+54+j*(p.h-110),type:'tree'});
-for(let x=915;x<3000;x+=290)trees.push({x,y:1995,type:'tree'});
-for(let x of [1100,1210,2310,2420,2815])trees.push({x,y:1290,type:'tree'});
-const benches=[{x:1490,y:1110},{x:1600,y:1110},{x:1420,y:1614},{x:1890,y:1660},{x:1280,y:1240},{x:2380,y:1120},{x:1785,y:1190},{x:2035,y:1190}];
-const lamps=[];
-for(let x=860;x<3150;x+=180)lamps.push({x,y:1020});
-for(let y=1520;y<2220;y+=160)for(let x of [1375,1785])lamps.push({x,y});
-for(let y=320;y<1000;y+=155){lamps.push({x:2527,y},{x:2675,y:y+55})}
+for(const p of parks)for(let i=0;i<3;i++)trees.push({x:p.x+30+i*(p.w-60)/2,y:p.y+38,type:'tree'});
+for(let y=2320;y<2570;y+=80)trees.push({x:825,y,type:'tree'});
+const benches=[{x:664,y:1495},{x:678,y:1410},{x:785,y:1720},{x:780,y:2110},{x:775,y:2505}];
+const lamps=[{x:720,y:1510},{x:675,y:1365},{x:765,y:1260},{x:845,y:1105}];
+for(let i=1;i<9;i++){let t=i/9;let x=pierA.x+(pierB.x-pierA.x)*t,y=pierA.y+(pierB.y-pierA.y)*t;lamps.push({x:x-25,y:y-18})}
 const npcs=[
- {id:'cat',x:1360,y:1570,name:'海辺のねこ',lines:['にゃあ。ここは風が気持ちいいね。','急いで歩かなくても大丈夫。海はいつでもここにあるよ。','……にゃ。']},
- {id:'vendor',x:1280,y:2010,name:'うどん屋さん',lines:['いらっしゃい！ お散歩の途中かな？','うどんは、あったかいのも冷たいのもおいしいよ。','おいしいものって、だれかに話したくなるよね。']},
- {id:'bench',x:1550,y:1160,name:'海を見ている人',lines:['今日の夕焼け、きれいだね。','同じ景色でも、見る人によって思い出が違うんだって。','しばらく座って、波の音を聞いていこう。']},
- {id:'light',x:2600,y:285,name:'赤い灯台・せとしるべ',lines:['赤い灯台のところまで来た。','夕日が海に落ちて、風が少しだけ冷たくなった。','ここまで歩いてきた道も、ちゃんと今日の思い出だ。','またいつか、ここへ来よう。']}
+ {id:'cat',x:735,y:1725,name:'海辺のねこ',lines:['にゃあ。ここは風が気持ちいいね。','急いで歩かなくても大丈夫。海はいつでもここにあるよ。','……にゃ。']},
+ {id:'vendor',x:425,y:2335,name:'うどん屋さん',lines:['いらっしゃい！ お散歩の途中かな？','うどんは、あったかいのも冷たいのもおいしいよ。','おいしいものって、だれかに話したくなるよね。']},
+ {id:'bench',x:665,y:1525,name:'海を見ている人',lines:['今日の夕焼け、きれいだね。','同じ景色でも、見る人によって思い出が違うんだって。','しばらく座って、波の音を聞いていこう。']},
+ {id:'light',x:1460,y:290,name:'赤い灯台・せとしるべ',lines:['赤い灯台のところまで来た。','夕日が海に落ちて、風が少しだけ冷たくなった。','ここまで歩いてきた道も、ちゃんと今日の思い出だ。','またいつか、ここへ来よう。']}
 ];
 const solids=[...buildings.map(b=>({x:b.x,y:b.y,w:b.w,h:b.h})),...trees.map(t=>({x:t.x-10,y:t.y-9,w:20,h:22})),...benches.map(b=>({x:b.x-22,y:b.y-6,w:44,h:15}))];
 function inside(x,y,r,p=0){return x>=r.x+p&&x<=r.x+r.w-p&&y>=r.y+p&&y<=r.y+r.h-p}
-function landAt(x,y){return areas.some(r=>inside(x,y,r))}
+function inPoly(x,y,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){let [xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>y)!=(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function segDist(x,y,a,b){let dx=b.x-a.x,dy=b.y-a.y,t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-a.x-t*dx,y-a.y-t*dy)}
+function landAt(x,y){return inPoly(x,y,coast)||((x-palette.x)/palette.rx)**2+((y-palette.y)/palette.ry)**2<=1||segDist(x,y,pierA,pierB)<=pierR||Math.hypot(x-pierB.x,y-pierB.y)<=94}
 function walkable(x,y){return [[-9,0],[9,0],[0,-9],[0,9]].every(([dx,dy])=>landAt(x+dx,y+dy))&&!solids.some(r=>inside(x,y,r,-8))}
 function collide(x,y){let px=player.x,py=player.y;if(walkable(x,py))px=x;if(walkable(px,y))py=y;return{x:px,y:py}}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -74,63 +74,62 @@ function resize(){let portrait=window.innerWidth<=650&&window.innerHeight>window
  camera.w=C.width/camera.zoom;camera.h=C.height/camera.zoom;ctx.imageSmoothingEnabled=false;follow();}
 function follow(){camera.x=clamp(player.x-camera.w/2,WEST,W-camera.w);camera.y=clamp(player.y-camera.h*.54,0,H-camera.h)}
 window.addEventListener('resize',resize);
+function pathPoly(pts){ctx.beginPath();ctx.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)ctx.lineTo(...pts[i]);ctx.closePath()}
+function pierPolygon(width){let dx=pierB.x-pierA.x,dy=pierB.y-pierA.y,l=Math.hypot(dx,dy),nx=-dy/l*width,ny=dx/l*width;return [[pierA.x+nx,pierA.y+ny],[pierB.x+nx,pierB.y+ny],[pierB.x-nx,pierB.y-ny],[pierA.x-nx,pierA.y-ny]]}
 function cityGround(){
  const t=Math.min(1,time/260);
  rect(0,0,W,H,mix('#4b8f9d','#2a4e6a',t));
- // Long flecks of light move across the water.
- for(let j=Math.max(0,Math.floor(camera.y/34));j<Math.min(71,Math.ceil((camera.y+camera.h)/34)+1);j++){
-   for(let i=Math.max(0,Math.floor(camera.x/86));i<Math.min(39,Math.ceil((camera.x+camera.w)/86)+1);i++){
+ for(let j=Math.max(0,Math.floor(camera.y/34));j<Math.min(Math.ceil(H/34),Math.ceil((camera.y+camera.h)/34)+1);j++){
+   for(let i=Math.max(0,Math.floor(camera.x/86));i<Math.min(Math.ceil(W/86),Math.ceil((camera.x+camera.w)/86)+1);i++){
      let x=i*86+(j*31+i*11+time*4)%53,y=j*34+(i*7)%23;
      rect(x,y,18+(i+j)%4*9,2,mix('#82b5b9','#65829b',t));if((i+j)%3===0)rect(x+13,y+6,11,1,'#bdcbbd77');
    }
  }
- // Distant islands at the very top, softly coloured by the fading evening.
+ // Low island silhouettes and westward reflected sunset, outside the playable coast.
  poly([[0,42],[80,12],[220,20],[330,8],[520,30],[650,63],[530,92],[190,83],[0,74]],mix('#668c87','#3a5267',t));
- poly([[1100,24],[1300,10],[1420,39],[1610,20],[1770,64],[1700,90],[1270,85]],mix('#73918b','#475f75',t));
- for(let k=0;k<80;k++){let y=105+k*10,x=380+Math.sin(k*1.53+time*.045)*100+k*1.7;if(visible(x,y,160,6))rect(x,y,30+(k%7)*13,2,'rgba(255,203,135,'+(.23*(1-t))+')')}
- // Land and stone promenade.
- for(const r of areas){rect(r.x,r.y+7,r.w,r.h,'#7b8b8b');rect(r.x,r.y,r.w,r.h,'#ccbea8')}
- rect(40,1000,2470,12,'#ecdfc8');rect(2690,1000,470,12,'#ecdfc8');
- rect(50,1040,3100,235,'#cfbfac');
- for(let y=Math.max(1048,Math.floor(camera.y/36)*36);y<1270&&y<camera.y+camera.h+36;y+=36)rect(50,y,3100,1,'#ac9d8c');
- for(let x=Math.max(50,Math.floor(camera.x/48)*48);x<3150&&x<camera.x+camera.w+48;x+=48)rect(x,1040,1,235,'#b1a694');
- // Main axis leading north, narrower streets provide alternate loops.
- rect(40,1760,3120,218,'#a6a9a1');rect(1390,1240,380,1120,'#c1b9a7');
- rect(40,1370,3120,100,'#b0b3a5');rect(40,2265,3120,85,'#b1b0a5');
- for(let x=80;x<3150;x+=84)rect(x,1864,42,3,'#e1d7bd');
- for(let y=1500;y<2350;y+=60)rect(1578,y,3,26,'#dfd2bc');
- // Street details and a compact western edge.
- rect(WEST,1000,12,1360,'#a69886');
- for(let y=1320;y<2300;y+=110){rect(WEST+20,y,37,64,'#a4b194');rect(WEST+26,y+6,25,52,'#778e79');for(let i=0;i<4;i++)rect(WEST+29+i%2*12,y+12+i*13,5,4,i%2?'#ddbf94':'#d5a4a2')}
- for(let x=1020;x<3050;x+=230){rect(x,1730,80,19,'#a19381');rect(x+5,1734,70,11,'#82977c');for(let i=0;i<7;i++)rect(x+10+i*10,1737,4,4,i%2?'#d4a79b':'#e7c69a')}
- // Crosswalk leading to the seaside.
- for(let i=0;i<13;i++){rect(1399+i*27,1767,14,103,'#e5dcc8');rect(1399+i*27,1881,14,89,'#e5dcc8')}
- for(let i=0;i<10;i++)rect(1405+i*35,1380,18,79,'#e6ddc8');
- for(const p of parks){rect(p.x,p.y,p.w,p.h,'#83a38a');rect(p.x+7,p.y+7,p.w-14,p.h-14,'#91aa8e');rect(p.x+p.w*.44,p.y,Math.max(34,p.w*.13),p.h,'#cabb9f');for(let i=0;i<22;i++){let x=p.x+12+(i*71)%(p.w-30),y=p.y+12+(i*43)%(p.h-30);rect(x,y,4,2,'#b2bf94')}}
- // Tile grid in central pedestrian plaza.
- for(let y=1280;y<1720;y+=40)rect(1410,y,345,1,'#ae9e89');
- for(let x=1410;x<1770;x+=48)rect(x,1275,1,450,'#ae9e89');
- // The circular seaside plaza: leave its centre empty for future encounters.
- oval(1910,1125,185,112,'#9f9485');oval(1910,1118,179,106,'#e0d2bb');oval(1910,1118,165,96,'#c8b49a');oval(1910,1118,153,85,'#e0cbb0');
- for(let i=0;i<36;i++){let a=i*Math.PI/18;let x=1910+Math.cos(a)*143,y=1118+Math.sin(a)*78;rect(x-4,y-2,8,4,'#b09e8a')}
- oval(1910,1118,65,38,'#d2bda0');oval(1910,1118,57,33,'#e9d6ba');
- poly([[1910,1093],[1929,1118],[1910,1143],[1891,1118]],'#b9a283');
- for(let a of [0,Math.PI/2,Math.PI,Math.PI*1.5])rect(1910+Math.cos(a)*91-4,1118+Math.sin(a)*55-2,8,4,'#ad9b85');
- label('海辺の円形広場',1910,1248,19);
- // Pier surface is visually elevated; keep the same edges used by collision.
- rect(2510,255,180,745,'#b2a28f');rect(2522,255,156,745,'#d1bd9c');
- for(let y=260;y<1000;y+=16)if(visible(2520,y,160,16)){rect(2522,y,156,2,'#af9b80');rect(y%32===4?2591:2635,y,1,16,'#b6a289')}
- rect(2510,265,6,735,'#e9dfc8');rect(2684,265,6,735,'#e9dfc8');
- // Railings leave a clear opening from the promenade onto the pier.
- for(let x=50;x<2505;x+=32)if(visible(x,980,32,30)){rect(x,992,24,4,'#e9e2d1');rect(x,988,4,22,'#647f87')}
- for(let x=2705;x<3150;x+=32)if(visible(x,980,32,30)){rect(x,992,24,4,'#e9e2d1');rect(x,988,4,22,'#647f87')}
- for(let y=270;y<1000;y+=30)if(visible(2495,y,210,35)){rect(2509,y,4,22,'#627c84');rect(2686,y,4,22,'#627c84');rect(2506,y,9,4,'#e6d9c2');rect(2683,y,9,4,'#e6d9c2')}
- rect(2440,110,320,7,'#eee0c5');rect(2440,110,6,149,'#eee0c5');rect(2754,110,6,149,'#eee0c5');
- // Simple directional signs painted on the walking surface.
- label('サンポート ↑',1580,2110,23,'#f5eee0');
- label('海へ ↑',1580,1510,20,'#f6eee0');
- label('せとシーパレット',1128,1320,22);
- label('玉藻防波堤 →',2280,1208,20);
+ for(let k=0;k<95;k++){let y=90+k*15,x=210+Math.sin(k*1.53+time*.045)*72; if(visible(x,y,130,6))rect(x,y,30+(k%7)*13,2,'rgba(255,203,135,'+(.25*(1-t))+')')}
+ // Central wharf: stone edge, curved west shoreline and the actual north-east axis.
+ poly(coast,'#b6aa98');
+ ctx.save();pathPoly(coast);ctx.clip();
+ rect(100,1100,1600,1720,'#c6bca9');
+ for(let y=Math.max(1100,Math.floor(camera.y/42)*42);y<2820&&y<camera.y+camera.h+42;y+=42)rect(100,y,1600,1,'#b4aa98');
+ for(let x=Math.max(100,Math.floor(camera.x/50)*50);x<1650&&x<camera.x+camera.w+50;x+=50)rect(x,1100,1,1720,'#b4aa98');
+ // Station forecourt and garden promenade.
+ rect(740,2400,370,380,'#d8cdb7');rect(730,2350,195,150,'#d9cdb9');
+ oval(850,2655,89,61,'#c3b298');oval(850,2655,78,53,'#e3d6bd');oval(850,2655,41,29,'#c5b79f');
+ rect(150,2720,1500,100,'#a8aba7');for(let x=185;x<1650;x+=80)rect(x,2768,38,3,'#e5e1d4');
+ rect(690,1665,155,685,'#ddd0b9');
+ for(let x=705;x<830;x+=28)rect(x,1665,1,685,'#bbae98');
+ rect(210,2330,490,57,'#aeb1a9');for(let x=230;x<685;x+=50)rect(x,2356,22,2,'#e4ddd0');
+ // Green courts beside the Arena, promenades and station; no invented place names.
+ for(const p of parks){rect(p.x,p.y,p.w,p.h,'#87a28b');rect(p.x+6,p.y+6,p.w-12,p.h-12,'#9bae91');for(let i=0;i<18;i++){let x=p.x+9+(i*47)%(p.w-16),y=p.y+9+(i*23)%(p.h-16);rect(x,y,3,2,'#cad0a5')}}
+ for(let y=1730;y<2380;y+=94){rect(850,y,55,18,'#978c7a');rect(854,y+4,47,10,'#879d82');for(let i=0;i<4;i++)rect(857+i*12,y+6,5,4,i%2?'#d6a396':'#ddc59e')}
+ ctx.restore();
+ // west-facing, curved stepped waterfront of せとシーパレット: half on land, half in the sea.
+ const p=palette;
+ oval(p.x,p.y+3,p.rx+7,p.ry+7,'#748f95');oval(p.x,p.y,p.rx,p.ry,'#b9aa97');
+ oval(p.x,p.y,p.rx-12,p.ry-9,'#e1d2b8');oval(p.x,p.y,p.rx-24,p.ry-18,'#aca08e');
+ oval(p.x,p.y,p.rx-29,p.ry-23,'#d6c8ae');oval(p.x,p.y,p.rx-40,p.ry-32,'#b6aa97');oval(p.x,p.y,p.rx-45,p.ry-38,'#e5d3b9');
+ for(let a=Math.PI*.50;a<Math.PI*1.5;a+=Math.PI/13){let x=p.x+Math.cos(a)*(p.rx-5),y=p.y+Math.sin(a)*(p.ry-5);rect(x-2,y-4,4,10,'#68828a')}
+ label('せとシーパレット',p.x+75,p.y+84,17);
+ // Stone/wood breakwater, diagonal to the northeast like the real Tamamo breakwater.
+ const dx=pierB.x-pierA.x,dy=pierB.y-pierA.y,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,nx=-uy,ny=ux;
+ poly(pierPolygon(pierR+5),'#829396');poly(pierPolygon(pierR),'#c4b69f');poly(pierPolygon(pierR-8),'#cdbb9b');
+ for(let d=0;d<l;d+=20){let x=pierA.x+ux*d,y=pierA.y+uy*d;if(!visible(x-55,y-55,110,110))continue;
+  poly([[x+nx*35,y+ny*35],[x-nx*35,y-ny*35],[x+ux*2-nx*35,y+uy*2-ny*35],[x+ux*2+nx*35,y+uy*2+ny*35]],'#a89a83');
+  for(let sign of [-1,1]){let xx=x+nx*sign*40,yy=y+ny*sign*40;rect(xx-2,yy-5,4,10,'#617d86');rect(xx-3,yy-6,6,3,'#ebdcc1')}
+ }
+ oval(pierB.x,pierB.y,99,99,'#839397');oval(pierB.x,pierB.y,94,94,'#c6b9a5');oval(pierB.x,pierB.y,81,81,'#d3c3a9');
+ // Port side: moored ferry silhouettes and their piers.
+ for(const f of [{x:1250,y:1560},{x:1180,y:1850}]){
+   if(!visible(f.x-90,f.y-32,260,70))continue;
+   rect(f.x-100,f.y-7,122,14,'#a4a89f');rect(f.x,f.y-24,122,48,'#465f70');
+   rect(f.x-7,f.y-30,122,43,'#e2e0d6');poly([[f.x+115,f.y-30],[f.x+147,f.y-8],[f.x+115,f.y+13]],'#dedbd0');
+   rect(f.x+14,f.y-25,78,32,'#8baab7');for(let k=0;k<7;k++)rect(f.x+20+k*11,f.y-21,6,6,'#405e6e');rect(f.x+7,f.y+7,104,3,'#a55d61');
+ }
+ label('高松港',1190,1740,17);label('玉藻防波堤',1010,1010,15);
+ label('サンポートガーデンプロムナード',522,2347,14);
+ label('高松駅前広場',875,2710,17);
 }
 function chikusei(b){
  const {x,y,w,h,ht}=b,base=y+h,top=y-ht*.7;
@@ -172,8 +171,78 @@ function chikusei(b){
  poly([[x+w-24,base+8],[x+w-16,base-10],[x+w-8,base+8]],'#d37a52');rect(x+w-27,base+7,22,4,'#b16949');
 }
 
+function landmark(b){
+ const {x,y,w,h,ht,type,name}=b,base=y+h,top=y-ht;
+ const shadow='#44576536';
+ poly([[x,base],[x+w+10,base],[x+w+35,base+20],[x+25,base+20]],shadow);
+ if(type==='arena'){
+   // Low sea-facing Arena: pale continuous, softly undulating roof over a glass band.
+   oval(x+w*.52,y+h*.56,w*.49,h*.48,'#8eaaa9');
+   oval(x+w*.52,y+h*.48,w*.48,h*.46,'#a2bab8');
+   rect(x+30,y+80,w-60,h-105,'#6e929c');
+   for(let a=x+35;a<x+w-25;a+=18)rect(a,y+84,3,h-110,'#d4ded7');
+   oval(x+w*.50,y+35,w*.51,h*.40,'#bfc6c1');
+   oval(x+w*.50,y+10,w*.50,h*.39,'#e1e1d8');
+   oval(x+w*.25,y+8,w*.24,h*.34,'#eae8dd');
+   oval(x+w*.72,y+14,w*.27,h*.34,'#dcded5');
+   for(let i=0;i<9;i++){let xx=x+24+i*39;rect(xx,y-10+Math.abs(i-4)*3,25,2,'#f0eee5')}
+   oval(x+w*.52,y+42,w*.43,23,'#cdd0c6');rect(x+w*.42,y+h-24,w*.2,24,'#517a89');
+   label(name,x+w*.5,base-3,17,'#f7f3e7');return;
+ }
+ if(type==='symbol'){
+   // Tall, warm stone-and-blue-glass tower joined to a low hall and glazed atrium.
+   rect(x-38,y+42,w+90,h-42,'#c6c3b5');rect(x-32,y+48,w+76,h-56,'#8caab2');
+   for(let px=x-25;px<x+w+35;px+=23)rect(px,y+48,3,h-56,'#d6dace');
+   const tx=x+26,tw=w*.68;
+   rect(tx,top+25,tw,ht+h-25,'#aaa295');
+   poly([[tx+tw,top+25],[tx+tw+25,top+11],[tx+tw+25,base-15],[tx+tw,base]],'#7e8e92');
+   rect(tx+9,top+28,tw-18,ht+h-36,'#7898a6');
+   rect(tx+14,top+30,10,ht+h-40,'#a9b8b8');rect(tx+tw-24,top+30,8,ht+h-40,'#536f80');
+   for(let yy=top+42;yy<base-12;yy+=15){rect(tx+9,yy,tw-18,2,'#aeb8b3');rect(tx+tw,yy-8,25,2,'#afbab7')}
+   for(let xx=tx+30;xx<tx+tw-20;xx+=22)rect(xx,top+30,2,ht+h-39,'#7b888b');
+   rect(tx-4,top+16,tw+12,13,'#c6c6ba');rect(tx+25,top,tw-45,17,'#83979e');
+   oval(x+w+15,y+79,39,33,'#c9d1cf');oval(x+w+15,y+74,35,27,'#97b1b7');
+   rect(x+w-7,y+73,45,6,'#dde0d4');label(name,x+w/2,base-4,15);return;
+ }
+ if(type==='hotel'){
+   // Tall white Clement building, rounded rooftop and glass canopy.
+   const tx=x+15,tw=w-35;rect(tx,top+19,tw,ht+h-19,'#e1e1d8');
+   poly([[tx+tw,top+19],[tx+tw+25,top+4],[tx+tw+25,base-12],[tx+tw,base]],'#a9b8b9');
+   oval(tx+tw/2,top+19,tw/2,19,'#b7c5c7');rect(tx+13,top+19,tw-26,19,'#b9c9cb');
+   for(let yy=top+47;yy<base-44;yy+=17)for(let xx=tx+13;xx<tx+tw-12;xx+=20){rect(xx,yy,10,10,'#6d94a3');rect(xx,yy,10,2,'#b9d0d1')}
+   rect(tx+7,base-45,tw-14,38,'#8daeb7');for(let xx=tx+12;xx<tx+tw-15;xx+=17)rect(xx,base-45,3,38,'#e6e5d9');
+   oval(x+w-8,base-16,29,16,'#bdcecf');rect(x+w-35,base-17,53,6,'#e4e2d7');
+   label('CLEMENT',tx+tw/2,top+35,13,'#f5ede3');label(name,x+w/2,base+9,13);return;
+ }
+ if(type==='terminal'){
+   // White and curved upper volumes of the passenger terminal and covered walkway to port.
+   rect(x,y-ht*.5,w,h+ht*.5,'#e0ded0');
+   oval(x+w*.52,y-ht*.5,w*.55,31,'#ebe9dc');rect(x-5,y-ht*.48,w+10,8,'#f0eee5');
+   rect(x+8,y-ht*.35,w-16,h+ht*.35-10,'#8cb0b9');
+   for(let xx=x+12;xx<x+w-10;xx+=20)rect(xx,y-ht*.35,3,h+ht*.35-10,'#dce1d7');
+   for(let yy=y-ht*.30;yy<base;yy+=26)rect(x,yy,w,4,'#e2e0d7');
+   rect(x+w,base-34,75,15,'#d2d2c4');rect(x+w,base-19,75,11,'#8babb3');
+   label('TAKAMATSU',x+w*.5,y-ht*.45,12,'#617783');label(name,x+w*.5,base+15,13);return;
+ }
+ // JR station and the newer ORNE mall, with the recognisable modern glazed façade.
+ rect(x,y-ht*.6,w,h+ht*.6,'#aebfc2');
+ poly([[x,y-ht*.6],[x+18,top],[x+w+20,top],[x+w,y-ht*.6]],'#718891');
+ rect(x+5,y-ht*.48,w-10,h+ht*.48-8,'#86aab8');
+ for(let xx=x+10;xx<x+w-5;xx+=25)rect(xx,y-ht*.48,3,h+ht*.48-8,'#d4ddd8');
+ for(let yy=y-ht*.45;yy<base;yy+=37)rect(x,yy,w,4,'#e0dfd4');
+ rect(x+8,base-38,w-16,35,'#557687');
+ for(let xx=x+31;xx<x+w-15;xx+=44)rect(xx,base-35,2,34,'#b8cac7');
+ if(type==='station'){
+   rect(x+15,y-24,w-30,30,'#d7e4df');label('SHIKOKU SMILE STATION',x+w/2,y-4,12,'#526d7b');
+   const cx=x+w*.52,cy=y+33;oval(cx-19,cy-7,5,7,'#3f5869');oval(cx+19,cy-7,5,7,'#3f5869');
+   poly([[cx-20,cy+6],[cx-15,cy+11],[cx,cy+16],[cx+15,cy+11],[cx+20,cy+6],[cx+15,cy+15],[cx,cy+21],[cx-15,cy+15]],'#3f5869');
+ }else{rect(x+16,y+7,w-32,37,'#e3e4da');label('ORNE',x+w/2,y+32,23,'#566d78')}
+ label(name,x+w/2,base+11,14);
+}
+
 function building(b){
  if(b.type==='chikusei'){chikusei(b);return;}
+ if(b.type!=='light'){landmark(b);return;}
  const {x,y,w,h,ht,roof,wall,trim,type,name}=b,bottom=y+h,top=y-ht;
  if(type==='light'){
    oval(x+w/2,bottom+4,67,15,'#324b5c55');rect(x+9,y+20,w-18,60,'#9b7e79');rect(x+22,top+25,w-44,bottom-top-40,'#a73e49');
@@ -305,7 +374,7 @@ function update(dt){
  else if(!active&&route.length){let p=route[0],x=p.x-player.x,y=p.y-player.y,d=Math.hypot(x,y);if(d<=speed){player.x=p.x;player.y=p.y;route.shift()}else{let q=collide(player.x+x/d*speed,player.y+y/d*speed);if(Math.hypot(player.x-q.x,player.y-q.y)<.01)route=[];else{Object.assign(player,q);player.step+=dt*.009;player.face=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up')}}}
  updateView();
  let mins=17*60+10+Math.floor(Math.min(60,time/5));el('clock').textContent=Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')+(mins>=1080?' · DUSK':' · SUNSET');
- const n=closest();el('hint').textContent=n?'💬 '+n.name+' · はなす':finished?'✦ 今日の散歩、ありがとう':player.y>1900?'高松駅前 · 海へ ↑':player.y>1370?'街の散歩道 · 海へ ↑':player.y>1000?'せとシーパレット · 灯台へ →':'玉藻防波堤 · せとしるべ ↑';
+ const n=closest();el('hint').textContent=n?'💬 '+n.name+' · はなす':finished?'✦ 今日の散歩、ありがとう':player.y>2480?'高松駅前広場 · 海へ ↑':player.y>1800?'サンポート · 海へ ↑':player.y>1150?'せとシーパレット · 灯台へ ↗':'玉藻防波堤 · せとしるべ ↗';
 }
 function cell(k){return{x:k%cols*CELL+CELL/2,y:Math.floor(k/cols)*CELL+CELL/2}}
 function nearest(x,y){let i=clamp(Math.floor(x/CELL),0,cols-1),j=clamp(Math.floor(y/CELL),0,rows-1);let best=-1,d=Infinity;for(let r=0;r<25;r++){for(let a=Math.max(0,i-r);a<=Math.min(cols-1,i+r);a++)for(let b=Math.max(0,j-r);b<=Math.min(rows-1,j+r);b++){if(Math.max(Math.abs(a-i),Math.abs(b-j))!==r)continue;let k=b*cols+a,p=cell(k),q=(p.x-x)**2+(p.y-y)**2;if(q<d&&walkable(p.x,p.y)){best=k;d=q}}if(best>=0&&r*CELL>Math.sqrt(d)+CELL)break}return best}
