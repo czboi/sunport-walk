@@ -9,7 +9,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た架空のピクセルワールド · v0.4</div>
+<div class="credits">高松・サンポートから着想を得た架空のピクセルワールド · v0.5</div>
 <script>
 (()=>{
 'use strict';
@@ -28,11 +28,10 @@ const areas=[
 ];
 const buildings=[
  {x:860,y:2165,w:610,h:135,ht:122,type:'station',name:'高松駅',roof:'#688695',wall:'#b3c6c6',trim:'#466b80'},
- {x:870,y:1820,w:294,h:155,ht:114,type:'cafe',name:'喫茶 しおかぜ',roof:'#9b7363',wall:'#d3b394',trim:'#6c655b'},
- {x:2070,y:1810,w:390,h:155,ht:126,type:'udon',name:'さぬき うどん',roof:'#a65c56',wall:'#d1aa86',trim:'#6d554e'},
+ {x:1055,y:1820,w:320,h:148,ht:116,type:'chikusei',name:'ちくせい',roof:'#94908a',wall:'#c4bcb0',trim:'#6a6865'},
+ {x:2070,y:1810,w:340,h:155,ht:114,type:'cafe',name:'喫茶 しおかぜ',roof:'#9b7363',wall:'#d3b394',trim:'#6c655b'},
  {x:2550,y:1610,w:420,h:165,ht:148,type:'city',name:'',roof:'#a39a89',wall:'#cabda5',trim:'#7a8588'},
  {x:1800,y:1310,w:300,h:125,ht:82,type:'kiosk',name:'港の売店',roof:'#6c9388',wall:'#bfd0b1',trim:'#5d7d75'},
- {x:840,y:1375,w:228,h:136,ht:108,type:'city',name:'',roof:'#708b97',wall:'#c0ccd0',trim:'#687c86'},
  {x:2110,y:1455,w:260,h:118,ht:85,type:'kiosk',name:'',roof:'#9b7468',wall:'#dfc1a0',trim:'#776a61'},
  {x:2535,y:139,w:130,h:80,ht:122,type:'light',name:'',roof:'#8e4550',wall:'#b84852',trim:'#663c50'}
 ];
@@ -40,7 +39,8 @@ const parks=[
  {x:1120,y:1420,w:440,h:288},
  {x:1730,y:1480,w:290,h:220},
  {x:2700,y:1850,w:340,h:320},
- {x:865,y:1065,w:525,h:230}
+ {x:865,y:1065,w:525,h:230},
+ {x:855,y:1490,w:225,h:230}
 ];
 const trees=[];
 for(const p of parks)for(let j=0;j<2;j++)for(let i=0;i<3;i++)trees.push({x:p.x+52+i*(p.w-105)/2,y:p.y+54+j*(p.h-110),type:'tree'});
@@ -53,7 +53,7 @@ for(let y=1520;y<2220;y+=160)for(let x of [1375,1785])lamps.push({x,y});
 for(let y=320;y<1000;y+=155){lamps.push({x:2527,y},{x:2675,y:y+55})}
 const npcs=[
  {id:'cat',x:1360,y:1570,name:'海辺のねこ',lines:['にゃあ。ここは風が気持ちいいね。','急いで歩かなくても大丈夫。海はいつでもここにあるよ。','……にゃ。']},
- {id:'vendor',x:2230,y:1990,name:'うどん屋さん',lines:['いらっしゃい！ お散歩の途中かな？','うどんは、あったかいのも冷たいのもおいしいよ。','おいしいものって、だれかに話したくなるよね。']},
+ {id:'vendor',x:1280,y:2010,name:'うどん屋さん',lines:['いらっしゃい！ お散歩の途中かな？','うどんは、あったかいのも冷たいのもおいしいよ。','おいしいものって、だれかに話したくなるよね。']},
  {id:'bench',x:1550,y:1160,name:'海を見ている人',lines:['今日の夕焼け、きれいだね。','同じ景色でも、見る人によって思い出が違うんだって。','しばらく座って、波の音を聞いていこう。']},
  {id:'light',x:2600,y:285,name:'赤い灯台・せとしるべ',lines:['赤い灯台のところまで来た。','夕日が海に落ちて、風が少しだけ冷たくなった。','ここまで歩いてきた道も、ちゃんと今日の思い出だ。','またいつか、ここへ来よう。']}
 ];
@@ -132,7 +132,48 @@ function cityGround(){
  label('せとシーパレット',1128,1320,22);
  label('玉藻防波堤 →',2280,1208,20);
 }
+function chikusei(b){
+ const {x,y,w,h,ht}=b,base=y+h,top=y-ht*.7;
+ // Original pixel interpretation of the real Kameokacho storefront:
+ // gray concrete upper facade, red awning, white split noren and recessed stairway.
+ poly([[x+6,base],[x+w+17,base],[x+w+49,base+20],[x+18,base+20]],'#52666b45');
+ rect(x,y,w,h,'#b5b1a8');
+ poly([[x+w,y],[x+w+19,y-12],[x+w+19,base-12],[x+w,base]],'#8d8c87');
+ rect(x,top,w,y-top+9,'#c7c2b9');
+ poly([[x-5,top],[x+20,top-24],[x+w+22,top-24],[x+w+20,top]],'#928f87');
+ rect(x-4,top-3,w+24,7,'#8f8d85');
+ // Small upstairs windows and concrete divisions.
+ for(let i=0;i<5;i++){let px=x+22+i*55;rect(px,top+15,39,29,'#888e8b');rect(px+3,top+18,33,23,'#a3ada9');rect(px+19,top+18,2,23,'#d1d1c7');rect(px-1,top+44,41,4,'#8a8b82')}
+ rect(x,top+55,w,5,'#9e9b91');
+ // Stair recess and side columns visible on the left.
+ rect(x+9,y+9,56,h-9,'#777c79');rect(x+13,y+15,44,h-20,'#535e62');
+ for(let i=0;i<8;i++){let yy=y+52+i*11;rect(x+15,yy,39,4,'#b0aaa0');rect(x+15,yy+4,39,3,'#747e79')}
+ rect(x+7,y+3,7,h-1,'#c4bfb3');rect(x+59,y+2,7,h-2,'#aaa89f');
+ // Glass front and dark aluminum entrance frames.
+ rect(x+71,y+38,w-80,h-41,'#6b706d');
+ for(let i=0;i<4;i++){let px=x+78+i*55;rect(px,y+44,51,h-48,'#93a7a4');rect(px+3,y+49,45,h-55,'#667e80');rect(px+6,y+54,5,h-66,'#c0c6b8');rect(px+45,y+44,4,h-48,'#4c6267');rect(px,y+79,51,3,'#aeaca2')}
+ rect(x+80,y+98,46,36,'#a59b81');rect(x+86,y+103,19,16,'#d5ba91');
+ rect(x+194,y+87,2,40,'#d8cdb2');
+ // Signature red sloping canvas awning and white lettering.
+ poly([[x+63,y-8],[x+w-5,y-8],[x+w+4,y+27],[x+57,y+27]],'#b64d4e');
+ rect(x+57,y+27,w-53,8,'#aa3d42');rect(x+63,y-8,w-68,4,'#d36c66');
+ for(let px=x+68;px<x+w-10;px+=38)rect(px,y-4,1,26,'#c45c5a');
+ label('セルフうどんの店',x+115,y+15,13,'#fff6e5');
+ label('ちくせい',x+232,y+19,25,'#fff4df');
+ // Noren hangs below the canopy, like the shop photo.
+ for(let i=0;i<5;i++){let px=x+74+i*47;rect(px,y+36,44,36,'#eee6d6');rect(px,y+69,44,3,'#d0cbbb');rect(px+42,y+36,2,33,'#d8d1c4')}
+ label('うどん',x+142,y+61,17,'#2d3d42');label('揚物',x+249,y+61,17,'#2d3d42');
+ // In-world Monday closure notice: deliberately readable at phone zoom.
+ rect(x+186,y+86,107,43,'#413d3a');rect(x+189,y+89,101,37,'#f4dfac');
+ rect(x+193,y+93,93,29,'#fff0cc');label('月曜定休',x+239,y+114,18,'#a43e40');
+ // Sidewalk details: bicycle silhouette and orange traffic cone.
+ const bx=x+21,by=base+5;oval(bx,by,9,9,'#48575b');oval(bx+29,by,9,9,'#48575b');oval(bx,by,6,6,'#adaca1');oval(bx+29,by,6,6,'#adaca1');
+ poly([[bx,by],[bx+10,by-15],[bx+21,by],[bx+7,by],[bx+10,by-15],[bx+29,by]],'#5e6c71');rect(bx+5,by-18,12,3,'#594f4d');
+ poly([[x+w-24,base+8],[x+w-16,base-10],[x+w-8,base+8]],'#d37a52');rect(x+w-27,base+7,22,4,'#b16949');
+}
+
 function building(b){
+ if(b.type==='chikusei'){chikusei(b);return;}
  const {x,y,w,h,ht,roof,wall,trim,type,name}=b,bottom=y+h,top=y-ht;
  if(type==='light'){
    oval(x+w/2,bottom+4,67,15,'#324b5c55');rect(x+9,y+20,w-18,60,'#9b7e79');rect(x+22,top+25,w-44,bottom-top-40,'#a73e49');
