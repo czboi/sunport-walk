@@ -9,7 +9,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.15</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.16</div>
 <script>
 (()=>{
 'use strict';
@@ -554,24 +554,54 @@ function drawInlandContinuation(){
   floor3(-115,y,83,108,'#a2ae9a');floor3(1870,y,83,108,'#a2ae9a');
  }
 }
+// Trapezoid section: the walking deck remains the same width, while the
+// concrete/stone embankment flares out to a wider foot at the waterline.
+let slopeCache=null;
+function getSlopeEdges(){
+ if(slopeCache)return slopeCache;
+ const edges=getBoundaryEdges(),groups=new Map(),key=p=>p.map(n=>Math.round(n*1000)).join(',');
+ const slope=e=>{let y=(e.p[1]+e.q[1])/2;return 9+49*clamp((1160-y)/100,0,1)};
+ const add=(point,e)=>{let k=key(point);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)};
+ for(const e of edges){add(e.p,e);add(e.q,e)}
+ const miter=(p,e)=>{
+  const adjacent=groups.get(key(p))||[e],n=[e.nx,e.ny],r=slope(e);
+  let other=adjacent.find(a=>a!==e&&Math.abs(a.nx*n[0]+a.ny*n[1])<.997);
+  if(!other){let d=adjacent.reduce((v,a)=>v+slope(a),0)/adjacent.length;return[p[0]+n[0]*d,p[1]+n[1]*d]}
+  const m=[other.nx,other.ny],rr=slope(other),det=n[0]*m[1]-n[1]*m[0];
+  let dx=(r*m[1]-rr*n[1])/det,dy=(rr*n[0]-r*m[0])/det;
+  if(!Number.isFinite(dx)||Math.hypot(dx,dy)>2.3*Math.max(r,rr)){dx=(n[0]*r+m[0]*rr)*.5;dy=(n[1]*r+m[1]*rr)*.5}
+  return[p[0]+dx,p[1]+dy];
+ };
+ slopeCache=edges.map(e=>({...e,bp:miter(e.p,e),bq:miter(e.q,e),quay:(e.p[1]+e.q[1])/2<1100}));
+ return slopeCache;
+}
 function drawDeckWalls(){
- const edges=getBoundaryEdges(),waterZ=-24;
- // World-space contact strip at the waterline, not a screen-space shadow.
- // It tracks the true shore and widens gently where waves meet the quay.
+ const edges=getSlopeEdges().filter(edgeVisible),waterZ=-39;
+ // Draw water contact farther out, at the actual foot of the sloped dyke.
  for(const e of edges){
-  if(!edgeVisible(e))continue;const {p,q,nx,ny}=e,far=lens.y-(p[1]+q[1])/2>1500,wet=8+Math.sin(time*1.25+p[0]*.05+p[1]*.035)*2.5;
-  const strip=(a,b,z,c)=>face3([[p[0]+nx*a,p[1]+ny*a,z],[q[0]+nx*a,q[1]+ny*a,z],[q[0]+nx*b,q[1]+ny*b,z],[p[0]+nx*b,p[1]+ny*b,z]],c);
-  const quay=(p[1]+q[1])/2<1160,reach=quay?42:24;
-  strip(0,far?12:reach,waterZ,'#426576a0');
-  if(!far){strip(reach*.48,reach,waterZ+.1,'#6f95a181');if(grain(Math.round(p[0]),Math.round(p[1]),8)>.25)strip(wet+reach*.45,wet+reach*.45+1.8,waterZ+.2,'#c2d2c880');if(grain(Math.round(p[0]),Math.round(p[1]),9)>.6)strip(reach+4,reach+6,waterZ+.2,'#acc4c54c')}
+  const {p,q,bp,bq,nx,ny}=e,far=lens.y-(p[1]+q[1])/2>1500,wet=4+Math.sin(time*1.25+p[0]*.05+p[1]*.035)*2.2;
+  const strip=(a,b,z,c)=>face3([[bp[0]+nx*a,bp[1]+ny*a,z],[bq[0]+nx*a,bq[1]+ny*a,z],[bq[0]+nx*b,bq[1]+ny*b,z],[bp[0]+nx*b,bp[1]+ny*b,z]],c);
+  strip(-1,far?7:15,waterZ,'#456c7a99');
+  if(!far){strip(8,18,waterZ+.1,'#729ca37f');if(grain(Math.round(p[0]),Math.round(p[1]),8)>.25)strip(wet+3,wet+5,waterZ+.2,'#c5d6ca99');if(grain(Math.round(p[0]),Math.round(p[1]),9)>.6)strip(20,22,waterZ+.2,'#acc4c54c')}
  }
+ // The sloping geometry is solid and visibly wider at its base. Mitered
+ // joins close both square platform corners and concave pier shoulders.
+ edges.sort((a,b)=>(a.p[1]+a.q[1])-(b.p[1]+b.q[1]));
  for(const e of edges){
-  if(!edgeVisible(e))continue;const {p,q,nx,ny}=e,near=lens.y-(p[1]+q[1])/2<1300;
-  face3([[...p,0],[...q,0],[...q,waterZ],[...p,waterZ]],'#868b8d');
+  const {p,q,bp,bq,nx,ny}=e,near=lens.y-(p[1]+q[1])/2<1350;
+  const lip=4,at=(pt,foot,t)=>[pt[0]+(foot[0]-pt[0])*t,pt[1]+(foot[1]-pt[1])*t,-lip+(waterZ+lip)*t];
+  const band=(t0,t1,c)=>face3([at(p,bp,t0),at(q,bq,t0),at(q,bq,t1),at(p,bp,t1)],c);
+  const light=clamp(.48-nx*.30-ny*.10,0,1),stone=mix('#78858b','#b7b4a9',light);
+  face3([[...p,0],[...q,0],[...q,-lip],[...p,-lip]],'#b3aea5');
+  band(0,1,stone);
   if(near){
-   face3([[...p,-1],[...q,-1],[...q,-6],[...p,-6]],'#b3adaa');
-   face3([[...p,-15],[...q,-15],[...q,waterZ],[...p,waterZ]],'#526e77');
-   const dx=q[0]-p[0],dy=q[1]-p[1];face3([[p[0]+dx*.04,p[1]+dy*.04,-7],[p[0]+dx*.08,p[1]+dy*.08,-7],[p[0]+dx*.08,p[1]+dy*.08,-15],[p[0]+dx*.04,p[1]+dy*.04,-15]],'#777f82');
+    band(0,.12,mix(stone,'#d8c6af',.34));
+    band(.54,.60,mix(stone,'#626f74',.23));
+    band(.79,1,mix(stone,'#3c636b',.58));
+    // Fine block joints on the incline, following the same real slope.
+    const dx=q[0]-p[0],dy=q[1]-p[1],bx=bq[0]-bp[0],by=bq[1]-bp[1];
+    const joint=(f,t0,t1)=>face3([at([p[0]+dx*f,p[1]+dy*f],[bp[0]+bx*f,bp[1]+by*f],t0),at([p[0]+dx*(f+.035),p[1]+dy*(f+.035)],[bp[0]+bx*(f+.035),bp[1]+by*(f+.035)],t0),at([p[0]+dx*(f+.035),p[1]+dy*(f+.035)],[bp[0]+bx*(f+.035),bp[1]+by*(f+.035)],t1),at([p[0]+dx*f,p[1]+dy*f],[bp[0]+bx*f,bp[1]+by*f],t1)],mix(stone,'#68777b',.24));
+    joint(.24,.14,.54);joint(.64,.61,.79);
   }
  }
 }
