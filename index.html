@@ -21,7 +21,7 @@ button{-webkit-tap-highlight-color:transparent}
 <div class="story-card" id="endingCard" role="dialog" aria-label="散歩の終わり"><div class="story-card-inner"><small>瀬戸内の夕暮れ</small><div class="card-divider"></div><p>まりには、今日の夕陽が<br>どんな色に見えただろう。</p><div class="card-credit">まりのサンポート散歩<br>制作・プログラム：czboi</div><button id="continueWalk">散歩をつづける</button><button class="secondary" id="titleBack">タイトルへ</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound" aria-pressed="false">波音 OFF</button><button id="music" aria-pressed="false">BGM OFF</button><button id="photo">写真を撮る</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.38</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.39</div>
 <div id="photoModal" class="photo-modal" role="dialog" aria-label="旅の写真"><div class="photo-card"><img id="photoImg" alt="旅の写真"><p>写真を長押しして保存できます。</p><div class="photo-actions"><a id="photoSave" download="sunport-postcard.png">保存</a><button id="photoBack">散歩に戻る</button></div></div></div>
 <script>
 (()=>{
@@ -1525,7 +1525,7 @@ function perspectiveDraw(){
  
 }
 
-function draw(){if(introOpen&&(prologueTime===null||prologueTime<8.7)){drawScene(viewpoints[0]);return}if(endingOpen){drawScene(viewpoints[1]);return}if(scene){drawScene(scene);return;}perspectiveDraw();}
+function draw(){if(introOpen&&(prologueTime===null||prologueTime<7.6)){drawScene(viewpoints[0]);return}if(endingOpen){drawScene(viewpoints[1]);return}if(scene){drawScene(scene);return;}perspectiveDraw();}
 function snapshotViewTransition(){const f=el('viewFade');if(!f||!f.getContext)return;f.classList.remove('fade');f.width=C.width;f.height=C.height;const g=f.getContext('2d');g.drawImage(C,0,0);void f.offsetWidth;f.classList.add('fade')}
 function nearView(){return viewpoints.find(v=>Math.hypot(player.x-v.x,player.y-v.y)<v.r)||null;}
 function openView(v){if(active||scene||introOpen||endingOpen)return;snapshotViewTransition();scene=v;sceneTime=0;sceneAnimBase=time;waitingForNight=false;el('waitNight').hidden=time>=440;el('waitNight').textContent='夜まで眺める';sceneLatch=v.id;route=[];keys={};held={};el('sceneTitle').textContent=v.title;el('scenePanel').classList.add('show');el('viewTrigger').classList.remove('show');el('frame').classList.add('cinematic');if(v.id==='lighthouse'){visited.add('light');finished=true;el('progress').textContent='✦ 出会い '+visited.size}}
@@ -1537,15 +1537,15 @@ function introEase(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 function startWalk(){if(!introOpen||prologueTime!==null)return;clearInput();prologueTime=0;el('startWalk').disabled=true;const p=el('prologue');p.style.opacity='0';p.setAttribute('aria-hidden','false');p.classList.add('show');el('prologueLine').textContent='';el('prologueLine').style.opacity='0';el('skipPrologue').style.opacity='0';el('skipPrologue').disabled=false}
 function resetPrologue(){prologueTime=null;const p=el('prologue');p.classList.remove('show');p.setAttribute('aria-hidden','true');p.style.opacity='0';el('prologueLine').textContent='';el('startWalk').disabled=false}
 function finishPrologue(){resetPrologue();introOpen=false;cardTime=0;sceneTime=0;clearInput();el('introCard').classList.remove('show');el('frame').classList.remove('story-mode')}
-function skipPrologue(){if(prologueTime!==null&&prologueTime<8.7){prologueTime=8.7;clearInput();updatePrologue(0)}}
+function skipPrologue(){if(prologueTime!==null&&prologueTime<7.6){prologueTime=7.6;clearInput();updatePrologue(0)}}
 function updatePrologue(dt){
  prologueTime+=dt/1000;const t=prologueTime,p=el('prologue'),line=el('prologueLine'),skip=el('skipPrologue');
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- if(t>=10.5){finishPrologue();return}
+ if(t>=9.4){finishPrologue();return}
  if(t>=1.1)el('introCard').classList.remove('show');
- p.style.opacity=String(t<1.1?(reduced?1:introEase(t/1.1)):t>=8.7?(reduced?0:1-introEase((t-8.7)/1.8)):1);
- const start=t<4.85?1.2:4.95,idx=t<4.85?0:1,local=t-start,opacity=local<0?0:local<.65?introEase(local/.65):local<2.95?1:1-introEase((local-2.95)/.7);
- if(t>=8.7){line.style.opacity='0';skip.style.opacity='0';skip.disabled=true;return}
+ p.style.opacity=String(t<1.1?(reduced?1:introEase(t/1.1)):t>=7.6?(reduced?0:1-introEase((t-7.6)/1.8)):1);
+ const start=t<4.3?1.2:4.35,idx=t<4.3?0:1,local=t-start,opacity=local<0?0:local<.4?introEase(local/.4):local<2.7?1:1-introEase((local-2.7)/.4);
+ if(t>=7.6){line.style.opacity='0';skip.style.opacity='0';skip.disabled=true;return}
  if(line.textContent!==prologueLines[idx])line.textContent=prologueLines[idx];
  line.style.opacity=String(reduced?(opacity>.1?1:0):opacity);skip.style.opacity=String(introEase((t-1.1)/.6)*.82);
 }
