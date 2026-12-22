@@ -9,7 +9,7 @@
 <div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0 / 4</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
 <div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.24</div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.25</div>
 <script>
 (()=>{
 'use strict';
@@ -412,7 +412,7 @@ function drawOverview(){
  for(const b of benches)if(visible(b.x-30,b.y-30,60,60))items.push({z:b.y+10,draw:()=>bench(b)});
  for(const l of lamps)if(visible(l.x-15,l.y-50,30,60))items.push({z:l.y,draw:()=>lamp(l)});
  for(const n of npcs)if(visible(n.x-20,n.y-50,40,60))items.push({z:n.y,draw:()=>drawNPC(n)});
- items.push({z:player.y,draw:()=>sprite(player.x,player.y,'#bf748c','#523e4b',true)});
+ items.push({z:player.y,draw:()=>{ctx.save();ctx.translate(player.x,player.y);player3();ctx.restore()}});
  items.sort((a,b)=>a.z-b.z).forEach(i=>i.draw());
  const arena=buildings.find(b=>b.type==='arena');if(visible(arena.x,arena.y,arena.w,arena.h)){let ax=arena.x+arena.w/2,ay=arena.y+arena.h-20;rect(ax-107,ay-19,214,26,'#566a70d9');label(arena.name,ax,ay,16,'#fff3df');}
  const spot=nearView();if(spot&&!active){oval(spot.x,spot.y,15,8,'#f6e0ae66');label('✦',spot.x,spot.y-11,18,'#fff3c4')}
@@ -1037,20 +1037,55 @@ function billboard(x,y,drawFn,scale=1){
  const p=project3(x,y,surfaceZ(x,y));if(!p||!objectVisible(x,y,0,90))return;
  ctx.save();ctx.translate(Math.round(p.x/2)*2,Math.round(p.y/2)*2);ctx.scale(p.k*scale,p.k*scale);drawFn();ctx.restore();
 }
-function player3(){
- const x=0,y=0,a=Math.floor(player.step)%4,leg=a===1?3:a===3?-3:0,back=player.face==='up',left=player.face==='left',right=player.face==='right';
- oval(x,y+5,14,5,'#394e5d50');
- rect(-9,-10+leg,7,14,'#535365');rect(2,-10-leg,7,14,'#535365');
- rect(-10,2+leg,9,4,'#414353');rect(2,2-leg,9,4,'#414353');
- rect(-10,-31,20,23,'#a15d76');rect(-8,-29,16,17,'#c17e91');rect(-7,-29,3,17,'#d79aa4');
- rect(-14,-27,5,14,'#b37083');rect(9,-27,5,14,'#b37083');
- rect(-13,-13,4,6,'#e7b798');rect(9,-13,4,6,'#e7b798');
- rect(-7,-34,14,5,'#cfaa91');
- rect(-10,-48,20,16,'#e6bb9b');rect(-12,-45,3,11,'#c49882');rect(9,-45,3,11,'#c49882');
- rect(-9,-52,18,4,'#68515a');rect(-12,-48,24,9,'#55434e');rect(-12,-44,4,10,'#55434e');rect(8,-44,4,10,'#55434e');
- if(back){rect(-8,-42,16,10,'#55434e');rect(-7,-47,5,8,'#74565d');rect(-6,-31,12,3,'#e2aaa9');rect(-5,-25,1,14,'#a56278');}
- else{rect(-6,-39,2,3,'#4a4852');rect(4,-39,2,3,'#4a4852');if(left||right)rect(left?-11:9,-40,3,5,'#e9bc9a');}
+function mariSprite(face='down',step=0,outfit='city'){
+ const a=Math.floor(step)%4,leg=a===1?3:a===3?-3:0,back=face==='up',side=face==='left'||face==='right',trail=outfit==='trail';
+ const hair='#302b34',deep='#272630',light='#4b4048',mid='#3e333b',skin='#e9ba9e',shade='#c79582';
+ const coat=trail?'#65666c':'#424653',coatDark=trail?'#474b55':'#30333f',coatLight=trail?'#85858a':'#60636d',pants=trail?'#363741':'#695559',pLight=trail?'#4d4d58':'#82696d',shoe=trail?'#645064':'#353741';
+ oval(0,5,13,4,'#394e5d50');
+ ctx.save();if(face==='right')ctx.scale(-1,1);
+ if(!side){
+  rect(-9,-13+leg,8,17,pants);rect(1,-13-leg,8,17,pants);
+  rect(-8,-11+leg,2,12,pLight);rect(2,-11-leg,2,12,pLight);
+  rect(-10,2+leg,9,4,shoe);rect(1,2-leg,10,4,shoe);rect(-10,6+leg,9,1,'#a39b98');rect(1,6-leg,10,1,'#a39b98');
+  rect(-10,-31,20,22,coatDark);rect(-9,-30,18,20,coat);rect(-8,-28,3,17,coatLight);
+  rect(-13,-28,5,16,coat);rect(8,-28,5,16,coatDark);
+  rect(-13,-14,5,3,trail?'#969598':'#849fae');rect(8,-14,5,3,trail?'#969598':'#849fae');
+  rect(-12,-11,4,4,skin);rect(9,-11,4,4,skin);
+  if(!back){
+    rect(-5,-31,10,4,trail?'#5d6269':'#dbd0ba');rect(-4,-28,2,15,coatDark);rect(3,-28,2,15,coatDark);
+    if(trail){rect(-8,-30,2,16,'#b6b8b3');rect(6,-30,2,16,'#c4c5be');rect(-7,-23,13,2,'#a5aaa8')}
+    else{rect(-8,-22,5,1,coatLight);rect(4,-22,4,1,coatLight);rect(1,-23,1,2,'#b0a8a2');rect(1,-17,1,2,'#b0a8a2')}
+  }else{
+    if(trail){rect(-7,-29,14,16,'#929b9a');rect(-8,-27,16,12,'#c9ceca');rect(-7,-29,14,3,'#e2e1d3');rect(-5,-26,10,11,'#dadbd1');rect(-5,-18,10,3,'#b3bcb8');rect(-5,-31,10,3,coatLight)}
+    else {rect(-5,-29,10,3,coatDark);rect(-1,-25,1,13,coatDark);rect(-7,-11,14,1,coatLight)}
+  }
+  rect(-5,-35,10,6,shade);
+  // Rounded bob with stepped outline, layered curls at the jaw and nape.
+  rect(-7,-54,14,3,light);rect(-11,-51,22,4,hair);rect(-13,-47,26,10,hair);
+  rect(-12,-44,24,12,hair);rect(-11,-35,5,5,deep);rect(6,-35,5,5,deep);
+  rect(-13,-38,3,6,mid);rect(10,-39,3,6,mid);
+  if(back){
+   rect(-9,-49,5,4,light);rect(-10,-45,3,6,mid);rect(2,-50,6,3,mid);
+   rect(-4,-44,3,8,mid);rect(6,-45,3,8,light);rect(4,-37,5,3,mid);rect(-8,-35,4,3,light);rect(-4,-32,9,2,deep);
+  }else{
+   rect(-8,-46,16,11,skin);rect(-6,-35,12,2,skin);rect(-3,-33,7,1,shade);
+   rect(-8,-47,16,4,hair);rect(-8,-44,5,2,mid);rect(-3,-46,3,5,hair);rect(1,-46,3,3,mid);rect(5,-45,3,4,hair);
+   rect(-6,-41,2,2,'#55464a');rect(4,-41,2,2,'#55464a');rect(-1,-37,2,1,'#ab766e');
+   rect(-10,-41,3,6,mid);rect(8,-43,3,7,mid);rect(-9,-35,4,4,deep);rect(6,-35,4,4,deep);rect(-11,-49,6,2,light);
+  }
+ }else{
+  rect(-5,-13+leg,8,17,pants);rect(1,-13-leg,7,17,pants);rect(-4,-12+leg,2,12,pLight);rect(-7,2+leg,10,4,shoe);rect(-1,2-leg,10,4,shoe);rect(-7,6+leg,10,1,'#a39b98');rect(-1,6-leg,10,1,'#a39b98');
+  rect(-7,-31,15,21,coatDark);rect(-7,-30,13,19,coat);rect(-6,-29,3,16,coatLight);
+  if(trail){rect(6,-28,7,14,'#9fa8a6');rect(8,-27,5,11,'#dbded2');rect(6,-30,5,3,'#d5d7cb');rect(0,-29,2,12,'#c8cbc1')}
+  rect(-4+leg,-28,6,14,coatDark);rect(-3+leg,-27,4,12,coatLight);rect(-3+leg,-15,4,3,trail?'#969598':'#849fae');rect(-3+leg,-12,4,5,skin);
+  rect(-4,-35,8,6,shade);rect(-7,-54,13,3,light);rect(-10,-51,20,4,hair);rect(-12,-47,24,13,hair);rect(-9,-35,20,4,deep);rect(4,-32,6,3,mid);
+  rect(-10,-44,9,9,skin);rect(-12,-40,4,3,skin);rect(-9,-35,7,3,skin);rect(-9,-33,5,1,shade);
+  rect(-10,-47,10,3,hair);rect(-10,-44,5,2,mid);rect(-5,-45,4,5,hair);rect(-7,-41,2,2,'#51454a');rect(-10,-36,2,1,'#ab766e');
+  rect(0,-44,10,10,mid);rect(4,-47,5,6,hair);rect(7,-42,4,6,light);rect(1,-38,4,6,deep);rect(-1,-35,4,4,mid);rect(-8,-50,8,2,light);
+ }
+ ctx.restore();
 }
+function player3(){mariSprite(player.face,player.step,'city')}
 
  // Ambient visitors do not count toward the story or block the player's path.
  // Coordinates are world-space, routes are deliberately on open walkable ground.
