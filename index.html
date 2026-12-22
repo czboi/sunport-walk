@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17283e"><title>サンポート散歩</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,'Hiragino Kaku Gothic ProN',Meiryo,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101c2d;color:#f9ecdd;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}header{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:clamp(17px,3vw,23px);letter-spacing:.035em}header small{display:block;color:#b8c9d5;font-size:11px;margin-top:3px}.chip{background:#294356;padding:9px 12px;border:1px solid #50677a;border-radius:14px;font-size:12px;white-space:nowrap}.frame{position:relative;width:min(960px,100%);border:4px solid #476176;border-radius:13px;overflow:hidden;box-shadow:0 20px 65px #020a1599;background:#102235}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.tip{width:min(960px,100%);font-size:12px;color:#b7ccd6;line-height:1.7}.tips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tips kbd{background:#253d52;border:1px solid #557088;border-bottom-width:3px;border-radius:5px;padding:2px 5px;color:#f5e8cf}button{color:#fff4db;background:#294b5e;border:1px solid #7193a4;border-radius:12px;padding:10px;cursor:pointer;font-weight:bold}button:active{background:#557e8a}.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.hud span{background:#0b2135d9;border:1px solid #a3b7b4aa;padding:7px 10px;font-size:12px;border-radius:9px}.dialogue{position:absolute;left:3%;right:3%;bottom:3%;background:#132b44f2;border:3px solid #e0b89f;border-radius:10px;padding:13px 17px;box-shadow:0 8px 30px #0009;display:none;line-height:1.65;min-height:125px}.dialogue.show{display:block}.speaker{color:#ffcf93;font-weight:800;margin-bottom:4px}.dialogue p{white-space:pre-line;margin:0 0 7px;font-size:clamp(13px,2.3vw,17px)}.dlgBottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a9c0cd}.dlgBottom button{padding:6px 13px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(960px,100%)}.dpad{display:grid;grid-template-columns:repeat(3,53px);grid-template-rows:repeat(2,43px);gap:4px;touch-action:none}.dpad button{padding:5px;font-size:20px;user-select:none;touch-action:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.interact{min-width:115px;min-height:74px;background:#935d59;border-color:#f1bea7}.actions{display:flex;flex-direction:column;gap:6px;align-items:end}.small{font-size:11px;color:#a9becc;text-align:right}.toolbar{display:flex;gap:6px}.toolbar button{font-size:11px;padding:7px 9px}.credits{font-size:11px;color:#8aa2b5;text-align:center} @media(min-width:800px) and (pointer:fine){.controls{display:none}} @media(max-width:480px){body{padding:6px;gap:5px}.frame{border-width:2px}header{padding:4px}.hud{left:5px;top:5px}.hud span{font-size:10px;padding:4px 6px}.dialogue{bottom:2%;min-height:110px;padding:8px 10px}.dialogue p{font-size:12px}.tips{font-size:10px}.credits{font-size:9px}}
+:root{color-scheme:dark;font-family:system-ui,-apple-system,'Hiragino Kaku Gothic ProN',Meiryo,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101c2d;color:#f9ecdd;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}header{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:clamp(17px,3vw,23px);letter-spacing:.035em}header small{display:block;color:#b8c9d5;font-size:11px;margin-top:3px}.chip{background:#294356;padding:9px 12px;border:1px solid #50677a;border-radius:14px;font-size:12px;white-space:nowrap}.frame{position:relative;width:min(960px,100%);border:4px solid #476176;border-radius:13px;overflow:hidden;box-shadow:0 20px 65px #020a1599;background:#102235}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.tip{width:min(960px,100%);font-size:12px;color:#b7ccd6;line-height:1.7}.tips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tips kbd{background:#253d52;border:1px solid #557088;border-bottom-width:3px;border-radius:5px;padding:2px 5px;color:#f5e8cf}button{color:#fff4db;background:#294b5e;border:1px solid #7193a4;border-radius:12px;padding:10px;cursor:pointer;font-weight:bold}button:active{background:#557e8a}.hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.hud span{background:#0b2135d9;border:1px solid #a3b7b4aa;padding:7px 10px;font-size:12px;border-radius:9px}.dialogue{position:absolute;left:3%;right:3%;bottom:3%;background:#132b44f2;border:3px solid #e0b89f;border-radius:10px;padding:13px 17px;box-shadow:0 8px 30px #0009;display:none;line-height:1.65;min-height:125px}.dialogue.show{display:block}.speaker{color:#ffcf93;font-weight:800;margin-bottom:4px}.dialogue p{white-space:pre-line;margin:0 0 7px;font-size:clamp(13px,2.3vw,17px)}.dlgBottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#a9c0cd}.dlgBottom button{padding:6px 13px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(960px,100%)}.dpad{display:grid;grid-template-columns:repeat(3,53px);grid-template-rows:repeat(2,43px);gap:4px;touch-action:none}.dpad button{padding:5px;font-size:20px;user-select:none;touch-action:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.interact{min-width:115px;min-height:74px;background:#935d59;border-color:#f1bea7}.actions{display:flex;flex-direction:column;gap:6px;align-items:end}.small{font-size:11px;color:#a9becc;text-align:right}.toolbar{display:flex;gap:6px;flex-wrap:wrap}.toolbar button{font-size:11px;padding:7px 9px}.credits{font-size:11px;color:#8aa2b5;text-align:center} @media(min-width:800px) and (pointer:fine){.controls{display:none}} @media(max-width:480px){body{padding:6px;gap:5px}.frame{border-width:2px}header{padding:4px}.hud{left:5px;top:5px}.hud span{font-size:10px;padding:4px 6px}.dialogue{bottom:2%;min-height:110px;padding:8px 10px}.dialogue p{font-size:12px}.tips{font-size:10px}.credits{font-size:9px}}
 @media (max-width:650px) and (orientation:portrait){body{justify-content:flex-start;padding-top:8px}.frame{width:min(100%,480px)}.tip .tips>span:first-child{display:none}.dialogue p{font-size:15px}.dialogue{min-height:125px}.controls{max-width:480px;flex:none}.hud span{font-size:11px}.credits{font-size:10px}}
-.view-trigger{display:none;position:absolute;right:12px;bottom:12px;padding:10px 14px;background:#785f55;border-color:#d7c3aa;z-index:2}.view-trigger.show{display:block}.scene-panel{display:none;position:absolute;left:0;right:0;bottom:0;padding:20px 14px 12px;background:linear-gradient(transparent,#101b2cbb);align-items:flex-end;justify-content:space-between;gap:12px;z-index:3}.scene-panel.show{display:flex}#sceneTitle{font-size:clamp(15px,2.5vw,23px);font-weight:600;color:#fff0d5;letter-spacing:.05em;text-shadow:0 2px 5px #152333}#sceneBack{background:#283f51d9;border-color:#e4cbb7;font-size:12px;white-space:nowrap}.cinematic .hud,.cinematic .dialogue,.cinematic .view-trigger{display:none}
+.view-trigger{display:none;position:absolute;right:12px;bottom:12px;padding:10px 14px;background:#785f55;border-color:#d7c3aa;z-index:2}.view-trigger.show{display:block}.scene-panel{display:none;position:absolute;left:0;right:0;bottom:0;padding:20px 14px 12px;background:linear-gradient(transparent,#101b2cbb);align-items:flex-end;justify-content:space-between;gap:12px;z-index:3}.scene-panel.show{display:flex}#sceneTitle{font-size:clamp(15px,2.5vw,23px);font-weight:600;color:#fff0d5;letter-spacing:.05em;text-shadow:0 2px 5px #152333}#waitNight{background:#384d63d9;border-color:#a0b0c0;font-size:12px;white-space:nowrap}.scene-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#sceneBack{background:#283f51d9;border-color:#e4cbb7;font-size:12px;white-space:nowrap}.cinematic .hud,.cinematic .dialogue,.cinematic .view-trigger{display:none}.cinematic canvas{animation:sceneIn .65s ease-out}@keyframes sceneIn{from{opacity:.28}to{opacity:1}}@media(prefers-reduced-motion:reduce){.cinematic canvas{animation:none}}
 .photo-modal{display:none;position:fixed;inset:0;background:#101c2dec;z-index:20;align-items:center;justify-content:center;padding:14px}.photo-modal.show{display:flex}.photo-card{max-width:680px;width:100%;background:#243b4c;padding:12px;border:1px solid #8fa5af;border-radius:12px;text-align:center}.photo-card img{width:100%;max-height:64dvh;object-fit:contain;image-rendering:pixelated}.photo-card p{font-size:12px;color:#e7d0bf}.photo-actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}.photo-actions a{display:inline-block;background:#496474;padding:10px;border-radius:10px;color:#fff3d7;text-decoration:none;font-size:14px}
 </style></head><body>
 <header><div><b>🌊 サンポート散歩</b><small>瀬戸内の夕暮れを、ゆっくり歩こう。</small></div><div class="chip" id="clock">17:10 · SUNSET</div></header>
-<div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><button id="sceneBack">散歩に戻る</button></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
+<div class="frame" id="frame"><canvas id="game" width="960" height="576" aria-label="サンポートの散歩ゲーム"></canvas><div class="hud"><span id="hint">💬 近づいて E / はなす</span><span id="progress">✦ 出会い 0</span></div><button class="view-trigger" id="viewTrigger">眺める</button><div class="scene-panel" id="scenePanel"><div id="sceneTitle"></div><div class="scene-actions"><button id="waitNight">夜まで眺める</button><button id="sceneBack">散歩に戻る</button></div></div><div class="dialogue" id="dialogue"><div class="speaker" id="speaker">誰か</div><p id="line"></p><div class="dlgBottom"><span>会話をつづけよう</span><button id="next">つぎへ ▸</button></div></div></div>
 <div class="controls"><div class="dpad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div><div class="actions"><button class="interact" id="talk">はなす / みる ✦</button><div class="small">近づいてタップ</div></div></div>
-<div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound">♪ 音 OFF</button><button id="photo">写真を撮る</button></span></div></div>
-<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.28</div>
+<div class="tip"><div class="tips"><span>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>E</kbd> / <kbd>Space</kbd> 話す</span><span class="toolbar"><button id="reset">はじめから</button><button id="sound" aria-pressed="false">波音 OFF</button><button id="music" aria-pressed="false">BGM OFF</button><button id="photo">写真を撮る</button></span></div></div>
+<div class="credits">高松・サンポートから着想を得た微縮サンポート · v0.29</div>
 <div id="photoModal" class="photo-modal" role="dialog" aria-label="旅の写真"><div class="photo-card"><img id="photoImg" alt="旅の写真"><p>写真を長押しして保存できます。</p><div class="photo-actions"><a id="photoSave" download="sunport-postcard.png">保存</a><button id="photoBack">散歩に戻る</button></div></div></div>
 <script>
 (()=>{
@@ -22,6 +22,8 @@ const spawn={x:855,y:2640},player={...spawn,face:'up',step:0};
 let keys={},held={},route=[],time=0,last=0,visited=new Set(),active=null,dialogIndex=0,finished=false,sound=false,audio=null;
 let camera={x:WEST,y:0,w:960,h:576,zoom:1};
 let scene=null,sceneTime=0,sceneLatch=null;
+let waitingForNight=false,sceneAnimBase=0;
+let music=false,seaGain=null,musicGain=null,audioTimer=null,nextNote=0,noteIndex=0;
 let seated=null,petting=null,photoOpen=false;const talkCounts=new Map();
 const viewpoints=[{id:'plaza',x:572,y:1450,r:60,title:'せとシーパレット'},{id:'lighthouse',x:855,y:393,r:64,title:'赤灯台・せとしるべ'}];
 // North-up compressed reconstruction: anchors reference geographic locations.
@@ -185,6 +187,11 @@ function landAt(x,y){return inPoly(x,y,coast)||((x-palette.x)/palette.rx)**2+((y
 function walkable(x,y){return [[-9,0],[9,0],[0,-9],[0,9]].every(([dx,dy])=>landAt(x+dx,y+dy))&&!solids.some(r=>inside(x,y,r,-8))}
 function collide(x,y){let px=player.x,py=player.y;if(walkable(x,py))px=x;if(walkable(px,y))py=y;return{x:px,y:py}}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function ease(a,b,v){const u=clamp((v-a)/(b-a),0,1);return u*u*(3-2*u)}
+function lightPhase(){return {set:ease(25,290,time),night:ease(155,440,time),lamps:ease(125,295,time)}}
+function lightColor(day,night,amount){return mix(day,night,amount)}
+function starField(w,h,n){if(n<.24)return;ctx.save();ctx.globalAlpha=(n-.24)/.76*.86;for(let i=0;i<29;i++){let x=Math.floor(grain(i,17,4)*w),y=Math.floor(2+grain(i,19,8)*h*.57);rect(x,y,i%7===0?2:1,1,i%3===0?'#e6d5bc':'#b7cbd6')}ctx.restore()}
+function glowPixel(x,y,r,color,amount){if(amount<=.01)return;ctx.save();ctx.globalAlpha=amount*.12;pixelSun(Math.round(x),Math.round(y),Math.max(1,Math.round(r*1.6)),color);ctx.globalAlpha=amount*.20;pixelSun(Math.round(x),Math.round(y),Math.max(1,Math.round(r)),color);ctx.globalAlpha=amount*.85;rect(x-1,y-1,3,3,color);ctx.restore()}
 function mix(a,b,t){const parse=v=>v.startsWith('#')?[parseInt(v.slice(1,3),16),parseInt(v.slice(3,5),16),parseInt(v.slice(5,7),16)]:v.match(/[\d.]+/g).slice(0,3).map(Number);let x=parse(a),y=parse(b);t=Math.max(0,Math.min(1,t));return 'rgb('+x.map((n,i)=>Math.round(n*(1-t)+y[i]*t)).join(',')+')'}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function poly(pts,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)ctx.lineTo(...pts[i]);ctx.closePath();ctx.fill()}
@@ -464,58 +471,55 @@ function pixelSun(x,y,r,col){
 }
 function drawScene(v){
  const sw=240,sh=Math.round(sw*C.height/C.width),scale=C.width/sw,horizon=Math.round(sh*.50),isLight=v.id==='lighthouse';
- const sunX=isLight?64:116,sunY=horizon-Math.max(19,sh*.085)+Math.min(7,sceneTime*.035),sunR=Math.min(19,Math.max(13,sw*.065));
+ const clock=sceneAnimBase+sceneTime,{set,night,lamps}=lightPhase(),sunX=isLight?58:116,sunR=Math.min(19,Math.max(13,sw*.065)),sunY=Math.round(horizon-Math.max(26,sh*.13)+set*(Math.max(26,sh*.13)+sunR+6));
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);ctx.setTransform(scale,0,0,C.height/sh,0,0);
- // Deliberately limited warm palette: each band is a different pixel colour.
- for(let y=0;y<horizon;y+=2){let p=y/horizon,c=p<.58?mix('#646f99','#c58e9d',p/.58):mix('#c58e9d','#efb18a',(p-.58)/.42);rect(0,y,sw,3,c)}
- // Thin, broken cloud banks stay clear of the sun.
- for(let i=0;i<9;i++){let x=(i*61+Math.floor(sceneTime*.85))%270-25,y=6+(i*19)%Math.max(12,horizon-27),w=16+(i%4)*12;let col=i%2?'#e2a9a5':'#d4a0aa';rect(x,y,w,2,col);rect(x+6,y-2,w*.65,2,col);rect(x+10,y+2,w*.40,1,'#f6c4ad')}
- pixelSun(sunX,Math.round(sunY),sunR+5,'#edba95');pixelSun(sunX,Math.round(sunY),sunR,'#ffe0a3');pixelSun(sunX-2,Math.round(sunY)-3,sunR-3,'#ffebba');
- // Distant layered island silhouettes leave a gap beneath the sun.
+ const skyA=mix('#747da5','#192b48',night),skyB=mix('#c58e9d','#4b5479',night),skyC=mix('#efb18a','#a47e98',night);
+ for(let y=0;y<horizon;y+=2){let p=y/horizon,c=p<.58?mix(skyA,skyB,p/.58):mix(skyB,skyC,(p-.58)/.42);rect(0,y,sw,3,c)}
+ starField(sw,horizon,night);
+ for(let i=0;i<9;i++){let x=(i*61+Math.floor(clock*.3))%270-25,y=6+(i*19)%Math.max(12,horizon-27),w=16+(i%4)*12,col=mix(i%2?'#e2a9a5':'#d4a0aa','#77718e',night);rect(x,y,w,2,col);rect(x+6,y-2,w*.65,2,col);rect(x+10,y+2,w*.40,1,mix('#f6c4ad','#a47b93',night))}
+ if(sunY-sunR<horizon){pixelSun(sunX,sunY,sunR+5,mix('#edba95','#da9880',set));pixelSun(sunX,sunY,sunR,mix('#ffe0a3','#ffc29a',set));pixelSun(sunX-2,sunY-3,sunR-3,mix('#ffebba','#ffdab0',set))}
  let h=horizon;
- poly([[0,h],[0,h-13],[12,h-16],[22,h-13],[34,h-21],[44,h-18],[53,h-11],[70,h-7],[75,h]],'#77778b');
- poly([[0,h],[0,h-8],[16,h-10],[27,h-6],[40,h-11],[53,h-8],[71,h]],'#626d82');
- poly([[sw,h],[sw,h-15],[225,h-16],[215,h-21],[205,h-16],[192,h-11],[180,h-13],[165,h-7],[153,h]],'#7b7788');
- poly([[sw,h],[sw,h-8],[220,h-10],[209,h-7],[192,h-9],[171,h-4],[153,h]],'#626e82');
- rect(0,horizon,sw,1,'#f1c2a1');
- // Perspective: waves get wider as they approach the viewer.
- for(let y=horizon+1;y<sh;y++){let p=(y-horizon)/(sh-horizon);rect(0,y,sw,1,mix('#ad999e','#365b73',Math.min(1,p*1.34)))}
+ poly([[0,h],[0,h-13],[12,h-16],[22,h-13],[34,h-21],[44,h-18],[53,h-11],[70,h-7],[75,h]],mix('#77778b','#39425f',night));
+ poly([[0,h],[0,h-8],[16,h-10],[27,h-6],[40,h-11],[53,h-8],[71,h]],mix('#626d82','#263950',night));
+ poly([[sw,h],[sw,h-15],[225,h-16],[215,h-21],[205,h-18],[192,h-14],[180,h-13],[165,h-7],[153,h]],mix('#7b7788','#39425f',night));
+ poly([[sw,h],[sw,h-8],[220,h-10],[209,h-7],[192,h-9],[171,h-4],[153,h]],mix('#626e82','#263950',night));
+ rect(0,horizon,sw,1,mix('#f1c2a1','#957c98',night));
+ const waterA=mix('#ad999e','#475d79',night),waterB=mix('#365b73','#182d49',night),littleWave=mix('#d6b6ae','#8a9baf',night),bigWave=mix('#76949d','#3f617f',night),waveTip=mix('#9eafb0','#6e8aa0',night),shine=1-ease(.62,1,set);
+ for(let y=horizon+1;y<sh;y++){let p=(y-horizon)/(sh-horizon);rect(0,y,sw,1,mix(waterA,waterB,Math.min(1,p*1.34)))}
  for(let y=horizon+3;y<sh-4;y+=Math.max(2,Math.floor((y-horizon)/12))){
-   let p=(y-horizon)/(sh-horizon),n=7,step=sw/n;
-   for(let i=0;i<n;i++){let seed=(i*89+y*19)%53,w=5+Math.floor(p*20)+(i%3)*3,x=(i*step+seed+Math.floor(sceneTime*(1+p*2)))%sw;rect(x,y,w,1,p<.3?'#d6b6ae':'#76949d');if(p>.45&&i%3===0)rect(x+2,y+1,w*.5,1,'#9eafb0')}
-   // Warm shimmering path follows the sun and widens toward the shore.
-   let rw=5+p*45+Math.sin(y*.57+sceneTime*2.1)*7,rx=sunX+Math.sin(y*.14+sceneTime*.35)*p*9;
-   rect(rx-rw/2,y,Math.max(4,rw),1,p<.45?'#f4c497':'#c69b92');
-   if(y%3===0)rect(rx-rw*.25,y,Math.max(2,rw*.5),1,'#f1d0a0');
+  let p=(y-horizon)/(sh-horizon),n=7,step=sw/n;
+  for(let i=0;i<n;i++){let seed=(i*89+y*19)%53,w=5+Math.floor(p*20)+(i%3)*3,x=(i*step+seed+Math.floor(clock*(1+p*2)))%sw;rect(x,y,w,1,p<.3?littleWave:bigWave);if(p>.45&&i%3===0)rect(x+2,y+1,w*.5,1,waveTip)}
+  let rw=5+p*45+Math.sin(y*.57+clock*2.1)*7,rx=sunX+Math.sin(y*.14+clock*.35)*p*9;
+  if(shine>.02){ctx.globalAlpha=shine*.8;for(let q=0;q<3;q++){let w=rw*(.22+grain(y,q,72)*.36),xx=rx-rw*.5+grain(y,q,23)*rw;rect(xx,y,w,1,p<.45?'#f4c497':'#c69b92')}if(y%3===0)rect(rx-rw*.25,y,Math.max(2,rw*.5),1,'#f1d0a0');ctx.globalAlpha=1}
  }
- ambientSea(sw,sh,horizon,time+sceneTime);
+ ambientSea(sw,sh,horizon,clock);
  if(isLight){
    // Eye-level view of Setoshirube, with the red glass tower and pier on the right.
    let bx=177,base=Math.round(sh*.80),towerH=Math.round(sh*.59),top=base-towerH,tw=Math.max(23,Math.min(35,Math.round(sh*.14)));
-   poly([[bx-27,base-6],[bx+28,base-6],[sw,sh],[sw,sh],[92,sh]],'#7b777e');
-   poly([[bx-25,base-9],[bx+28,base-9],[sw,sh-5],[98,sh-5]],'#b3a397');
-   for(let j=0;j<8;j++){let p=j/8,y=base-7+(sh-base+8)*p;let l=bx-25-(bx-98-25)*p,r=bx+28+(sw-bx-28)*p;rect(l,y,r-l,1,'#998c88')}
+   poly([[bx-27,base-6],[bx+28,base-6],[sw,sh],[sw,sh],[92,sh]],mix('#7b777e','#37435b',night));
+   poly([[bx-25,base-9],[bx+28,base-9],[sw,sh-5],[98,sh-5]],mix('#b3a397','#6b687e',night));
+   for(let j=0;j<8;j++){let p=j/8,y=base-7+(sh-base+8)*p;let l=bx-25-(bx-98-25)*p,r=bx+28+(sw-bx-28)*p;rect(l,y,r-l,1,mix('#998c88','#514f64',night))}
    // Square glass shaft, grid joints, projecting gallery and octagonal lantern.
    let left=bx-tw*.43,right=bx+tw*.36,side=tw*.25,shaftTop=top+14;
    rect(left-4,base-5,tw+8,7,'#9f9292');
    rect(left,shaftTop,right-left,base-shaftTop,'#9c4650');
    poly([[right,shaftTop],[right+side,shaftTop-3],[right+side,base-3],[right,base]],'#753c49');
    const cellW=(right-left)/5,cellH=Math.max(4,Math.floor((base-shaftTop)/22));
-   for(let yy=shaftTop+1,j=0;yy<base-1;yy+=cellH,j++)for(let i=0;i<5;i++)rect(left+i*cellW+1,yy,Math.max(1,cellW-1),Math.min(cellH-1,base-yy-1),mix('#ac434c','#f0836f',.22+grain(i,j,17)*.61));
+   for(let yy=shaftTop+1,j=0;yy<base-1;yy+=cellH,j++)for(let i=0;i<5;i++)rect(left+i*cellW+1,yy,Math.max(1,cellW-1),Math.min(cellH-1,base-yy-1),mix(mix('#ac434c','#f0836f',.22+grain(i,j,17)*.61),'#fa715d',lamps*.65));
    for(let yy=shaftTop;yy<base-3;yy+=cellH)rect(right+1,yy,side-1,Math.max(1,cellH-1),'#974d54');
    rect(left+3,base-17,7,16,'#643a46');rect(left+4,base-16,5,13,'#a05f60');
    rect(bx-tw*.65,shaftTop-3,tw*1.3,4,'#7f414d');rect(bx-tw*.65,shaftTop-10,tw*1.3,1,'#d1a398');
    for(let i=0;i<=6;i++)rect(bx-tw*.65+i*tw*1.3/6,shaftTop-10,1,7,'#ad807c');
-   rect(bx-tw*.29,top-1,tw*.58,13,'#ecb094');rect(bx-tw*.16,top,tw*.32,11,'#ffda9d');
+   rect(bx-tw*.29,top-1,tw*.58,13,mix('#ad8783','#ffc393',lamps));rect(bx-tw*.16,top,tw*.32,11,mix('#b19a96','#ffdfac',lamps));if(lamps>.03)glowPixel(bx,top+5,7,'#ffd3a3',lamps);
    for(let i=0;i<4;i++)rect(bx-tw*.29+i*tw*.58/3,top-1,1,13,'#854752');
    poly([[bx-tw*.38,top-2],[bx,top-8],[bx+tw*.38,top-2]],'#8d4754');rect(bx-1,top-12,2,4,'#695661');
    // Left pier railing recedes toward the tower.
-   for(let i=0;i<7;i++){let p=i/6,x=bx-30-(bx-92-30)*p,y=base-10+(sh-base)*p;rect(x,y-6-p*8,2,10+p*8,'#556d78');rect(x,y-7-p*8,8+p*7,2,'#e0c5a7')}
+   for(let i=0;i<7;i++){let p=i/6,x=bx-30-(bx-92-30)*p,y=base-10+(sh-base)*p;rect(x,y-6-p*8,2,10+p*8,mix('#556d78','#3c5068',night));rect(x,y-7-p*8,8+p*7,2,mix('#e0c5a7','#a79cab',night))}
  }else{
    // Open sea, a low foreground rail and stone ledge at the circular plaza.
-   rect(0,sh-13,sw,13,'#776f77');rect(0,sh-15,sw,4,'#c6ad9a');
-   for(let x=5;x<sw;x+=29){rect(x,sh-24,3,15,'#4c6876');rect(x-1,sh-25,5,3,'#d1baa4')}
-   rect(0,sh-27,sw,2,'#bfc1b7');rect(0,sh-25,sw,2,'#5d7780');
+   rect(0,sh-8,sw,8,mix('#776f77','#34445d',night));rect(0,sh-10,sw,3,mix('#c6ad9a','#827b8c',night));
+   for(let x=5;x<sw;x+=34){rect(x,sh-16,2,10,mix('#4c6876','#3e506b',night));rect(x-1,sh-17,4,2,mix('#d1baa4','#9a93a1',night))}
+   rect(0,sh-19,sw,1,mix('#bfc1b7','#9ba6b4',night));rect(0,sh-17,sw,1,mix('#5d7780','#51637e',night));
  }
  ctx.setTransform(1,0,0,1,0,0);
 }
@@ -638,30 +642,30 @@ function box3(b,ht,front,side,roof){
  wall3(x,near,0,w,ht,front);
 }
 function perspectiveSky(){
- const h=lens.horizon,t=Math.min(1,time/300),sw=C.width,sh=C.height,sunX=Math.round(sw*.2),sunY=Math.round(h*.69);
- // Warm rose and muted violet sky like the original left-hand concept.
- for(let y=0;y<h;y+=3){let p=y/h;rect(0,y,sw,3,p<.55?mix('#ac8da8','#e1a3af',p/.55):mix('#e1a3af','#ffc4a0',(p-.55)/.45))}
- let r=Math.round(sh*.031);pixelSun(sunX,sunY,r+8,'#f9c3a1');pixelSun(sunX,sunY,r+4,'#ffdaae');pixelSun(sunX,sunY,r,'#fff0b9');
- for(let i=0;i<20;i++){let x=Math.floor(grain(i,3)*sw),y=3+Math.floor(grain(i,8)*(h*.72)),w=9+Math.floor(grain(i,4)*sw*.11);
-  rect(x,y,w,2,'#eeb1ae');rect(x+5,y-2,w*.68,2,'#f4bbb1');rect(x+w*.23,y+2,w*.45,2,'#ffd0b9');if(i%3===0)rect(x+w*.53,y-4,w*.29,2,'#f8c1b8')}
- // Layered, stepped island silhouettes at the horizon.
- for(let x=0;x<sw;x+=4){let u=x/sw,n=Math.max(0,Math.sin(u*16+1)*.65+Math.sin(u*7-1)*.35),hh=3+Math.round(n*sh*.042/2)*2;rect(x,h-hh,4,hh,'#9a8da6');if(n>.5)rect(x,h-hh+4,4,hh-4,'#908ba2')}
- for(let x=0;x<sw;x+=4){let u=x/sw,n=Math.max(0,Math.sin(u*20+2.7)*.65+Math.sin(u*6)*.35),hh=2+Math.round(n*sh*.018/2)*2;rect(x,h-hh,4,hh,'#787f94')}
- for(let y=Math.floor(h);y<sh;y+=3){let p=(y-h)/(sh-h),base=p<.35?mix('#9eb0b5','#719da7',p/.35):mix('#719da7','#396b7e',(p-.35)/.65);rect(0,y,sw,4,mix(base,'#435b7a',t*.38))}
- // Small wave clusters increase in size with distance from the horizon.
+ const h=lens.horizon,{set,night}=lightPhase(),sw=C.width,sh=C.height,sunX=Math.round(sw*.2),sunY=Math.round(h*(.63+set*.79)),r=Math.round(sh*.031);
+ const top=mix('#ac8da8','#202f4b',night),mid=mix('#e1a3af','#4e577b',night),low=mix('#ffc4a0','#ad819b',night);
+ for(let y=0;y<h;y+=3){let p=y/h;rect(0,y,sw,3,p<.55?mix(top,mid,p/.55):mix(mid,low,(p-.55)/.45))}
+ starField(sw,h,night);
+ // The sun crosses the horizon, with the water drawn afterward masking the submerged part.
+ if(sunY-r<h){pixelSun(sunX,sunY,r+8,mix('#f9c3a1','#e7a08e',set));pixelSun(sunX,sunY,r+4,mix('#ffdaae','#f7b08d',set));pixelSun(sunX,sunY,r,mix('#fff0b9','#ffcca0',set))}
+ const c1=mix('#eeb1ae','#6a6b8b',night),c2=mix('#f4bbb1','#826f8c',night),c3=mix('#ffd0b9','#a67d94',night);
+ for(let i=0;i<20;i++){let w=9+Math.floor(grain(i,4)*sw*.11),x=(Math.floor(grain(i,3)*sw+time*.22)% (sw+80))-30,y=3+Math.floor(grain(i,8)*(h*.72));rect(x,y,w,2,c1);rect(x+5,y-2,w*.68,2,c2);rect(x+w*.23,y+2,w*.45,2,c3);if(i%3===0)rect(x+w*.53,y-4,w*.29,2,c2)}
+ const island=mix('#9a8da6','#394865',night),island2=mix('#908ba2','#35455e',night),nearIsland=mix('#787f94','#27384e',night);
+ for(let x=0;x<sw;x+=4){let u=x/sw,n=Math.max(0,Math.sin(u*16+1)*.65+Math.sin(u*7-1)*.35),hh=3+Math.round(n*sh*.042/2)*2;rect(x,h-hh,4,hh,island);if(n>.5)rect(x,h-hh+4,4,hh-4,island2)}
+ for(let x=0;x<sw;x+=4){let u=x/sw,n=Math.max(0,Math.sin(u*20+2.7)*.65+Math.sin(u*6)*.35),hh=2+Math.round(n*sh*.018/2)*2;rect(x,h-hh,4,hh,nearIsland)}
+ const sea1=mix('#9eb0b5','#445b76',night),sea2=mix('#719da7','#294c67',night),sea3=mix('#396b7e','#172d4b',night);
+ for(let y=Math.floor(h);y<sh;y+=3){let p=(y-h)/(sh-h);rect(0,y,sw,4,p<.35?mix(sea1,sea2,p/.35):mix(sea2,sea3,(p-.35)/.65))}
+ const foam=mix('#c1d0c6','#8298ac',night),wave=mix('#92b5b5','#5c7b92',night),deep=mix('#54869a','#355875',night);
+ let shine=1-ease(.64,1,set),gold=mix('#f6c89a','#d89b92',set),gold2=mix('#ddae94','#a77991',set);
  for(let y=Math.floor(h)+2;y<sh;y+=Math.max(3,Math.round((y-h)/36))){let p=(y-h)/(sh-h),m=8+Math.floor(p*10);
-  for(let i=0;i<m;i++){
-   let x=(grain(i,y,8)*sw+Math.floor(time*(1+p*2)))%sw,w=4+grain(y,i,6)*(7+p*28);
-   let c=grain(i,y,11)>.69?'#c1d0c6':grain(i,y,7)>.45?'#92b5b5':'#54869a';
-   if(i%2===0&&p>.10)rect(x-w*.35,y-1,w*1.3,2+p*2,'#8cb1b32b');
+  for(let i=0;i<m;i++){let x=(grain(i,y,8)*sw+Math.floor(time*(1+p*2)))%sw,w=4+grain(y,i,6)*(7+p*28);
+   let c=grain(i,y,11)>.69?foam:grain(i,y,7)>.45?wave:deep;
    rect(Math.round(x/2)*2,y,Math.round(w/2)*2,p>.55?2:1,c);
-   if(i%5===0&&p>.24)rect(x+3,y+2,Math.max(3,w*.45),1,'#b4c7bf91');
+   if(i%5===0&&p>.24)rect(x+3,y+2,Math.max(3,w*.45),1,wave)
   }
-  // Broken golden glints, not an uninterrupted vertical strip.
-  let center=sunX+Math.sin(y*.17+time*.48)*p*21,width=7+p*sw*.19;
-  for(let j=0;j<3;j++){let spread=(grain(y,j,15)-.5)*width,xx=center+spread+Math.sin(time*1.3+j+y)*3,w=3+grain(y,j,18)*(3+p*17);
-   rect(xx,y,w,1.5,grain(y,j,13)>.48?'#f6c89ad0':'#ddae94a0')}
-  if(grain(y,5,8)>.65)rect(center-width*.12,y+1,width*.28,1,'#fce1afb0');
+  if(shine>.02){ctx.globalAlpha=shine*.75;let center=sunX+Math.sin(y*.17+time*.48)*p*21,width=7+p*sw*.19;
+   for(let j=0;j<3;j++){let spread=(grain(y,j,15)-.5)*width,xx=center+spread+Math.sin(time*1.3+j+y)*3,w=3+grain(y,j,18)*(3+p*17);rect(xx,y,w,1.5,grain(y,j,13)>.48?gold:gold2)}
+   if(grain(y,5,8)>.65)rect(center-width*.12,y+1,width*.28,1,gold);ctx.globalAlpha=1}
  }
 }
 // Static pavement data is generated once for the three existing distance LODs.
@@ -772,12 +776,12 @@ function actorShadow(x,y,h,w=8){
   floor3(x-22,y-7,44,1,'#e2bd93',z+14.2);
  }
  function promenadeLamp(l){
-  const lit=clamp((time-12)/75,0,1),{x,y}=l;
+  const lit=lightPhase().lamps,{x,y}=l;
   // Small path lamp with a stone foot and softly lit amber glass.
   const colors=['#8c8587','#a7a2a2'];
   rect(x-4,y-4,8,4,colors[0]);rect(x-3,y-34,6,31,'#647b86');rect(x-2,y-33,2,30,'#a9b1af');
-  rect(x-9,y-41,18,9,'#887578');rect(x-7,y-39,14,5,mix('#e7b98d','#ffedb1',lit));rect(x-8,y-41,16,2,'#c1a799');rect(x-8,y-33,16,2,'#6e727b');
-  if(lit>.08){pixelOval(x,y-36,14,9,'rgba(255,209,135,'+(.09*lit)+')',2);rect(x-5,y-38,10,4,'rgba(255,235,169,'+(.85*lit)+')')}
+  rect(x-9,y-41,18,9,'#887578');rect(x-7,y-39,14,5,mix('#a89c94','#ffedb1',lit));rect(x-8,y-41,16,2,'#c1a799');rect(x-8,y-33,16,2,'#6e727b');
+  if(lit>.08){pixelOval(x,y-36,14,9,'rgba(255,209,135,'+(.09*lit)+')',2);rect(x-5,y-38,10,4,'rgba(255,235,169,'+(.85*lit)+')');glowPixel(x,y-36,8,'#ffe0a5',lit*.75)}
  }
 
 function perspectiveTerrain(){
@@ -940,7 +944,7 @@ function queueRails(items){
 }
 // Reference-based original model of the actual red glass-block lighthouse.
 function tower3(b){
- const cx=b.x+b.w/2,cy=b.y+b.h/2,half=15,shaft=124,deck=shaft+3,lanternTop=145,glow=clamp((time-35)/145,0,1);
+ const cx=b.x+b.w/2,cy=b.y+b.h/2,half=15,shaft=124,deck=shaft+3,lanternTop=145,glow=lightPhase().lamps;
  const k=project3(cx,cy,shaft*.5)?.k||0,detailed=k>.7;
  flat3([[cx-15,cy-12],[cx+15,cy-12],[cx+83,cy+25],[cx+60,cy+40]],'#57576338',.5);
  floor3(cx-24,cy-24,48,48,'#b7a6a0',3);floor3(cx-19,cy-19,38,38,'#77535a',4);
@@ -967,7 +971,7 @@ function tower3(b){
  const lantern=ringPoints(cx,cy,11.5,11.5,8),glass=[];
  for(let i=0;i<8;i++){let p=lantern[i],q=lantern[(i+1)%8],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if((mx-cx)*(lens.x-cx)+(my-cy)*(lens.y-cy)>0)glass.push({p,q,my})}
  glass.sort((a,b)=>a.my-b.my);
- for(const o of glass){let p=o.p,q=o.q;face3([[...p,deck+1],[...q,deck+1],[...q,lanternTop],[...p,lanternTop]],mix('#a17d7e','#f8c28b',.48+glow*.38));wall3(p[0]-.7,p[1],deck+1,1.4,lanternTop-deck-1,'#854751')}
+ for(const o of glass){let p=o.p,q=o.q;face3([[...p,deck+1],[...q,deck+1],[...q,lanternTop],[...p,lanternTop]],mix('#827078','#ffd1a1',.23+glow*.72));wall3(p[0]-.7,p[1],deck+1,1.4,lanternTop-deck-1,'#854751')}
  const roof=ringPoints(cx,cy,14,14,8);for(let i=0;i<8;i++)face3([[...roof[i],lanternTop],[...roof[(i+1)%8],lanternTop],[cx,cy,lanternTop+4]],i%2?'#8b4551':'#a45e61');
  floorEllipse(cx,cy,2,2,'#914752',lanternTop+5);wall3(cx-.6,cy,lanternTop+5,1.2,5,'#564d5b');
 }
@@ -1017,11 +1021,12 @@ function arena3(b){
 // Shared facade elements. The footprint stays fixed; building masses and facade rhythms vary.
 function buildingGrid(b,x,y,w,z0,z1,stepX,stepZ,palette,trim,style='normal'){
  const k=project3(x+w/2,y,(z0+z1)/2)?.k||0;if(!k)return;
- const far=k<.40,dx=stepX*(far?2:1),dz=stepZ*(far?2:1);
- let cache=b.detailColors||(b.detailColors=new Map());
+ const far=k<.40,dx=stepX*(far?2:1),dz=stepZ*(far?2:1),lit= Math.round(lightPhase().lamps*12)/12;
+ let cache=b.detailColors||(b.detailColors=new Map());if(b.lightLevel!==lit){b.lightLevel=lit;b.lightColors=new Map()}
  for(let z=z0;z<z1-3;z+=dz)for(let xx=x;xx<x+w-3;xx+=dx){
   let key=xx+':'+z+':'+palette[0],col=cache.get(key);
   if(!col){let warm=(b.type==='hotel'||b.type==='orne'||b.type==='terminal')&&grain(Math.round(xx),z,27)>.89;col=warm?'#d1ad89':mix(palette[0],palette[1],.16+grain(Math.round(xx),z,19)*.55);cache.set(key,col)}
+  if(lit>.03&&(b.type==='hotel'||b.type==='orne'||b.type==='terminal')&&grain(Math.round(xx),z,27)>.83){let c=b.lightColors.get(key);if(!c){c=mix(col,'#ffe0a0',lit*.95);b.lightColors.set(key,c)}col=c}
   wall3(xx,y,z,Math.min(dx-3,x+w-xx),Math.min(dz-3,z1-z),col);
   if(!far&&style==='normal')wall3(xx,y+.2,z+Math.min(dz-3,z1-z),Math.min(dx-3,x+w-xx),1.5,trim);
  }
@@ -1459,7 +1464,7 @@ function treeArt(t){
 function perspectiveDraw(){
  lensFrame();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,C.width,C.height);
  frameSlopes=getSlopeEdges().filter(edgeVisible);frameEdges=frameSlopes;
- skyKey=cachedLayer(skyLayer,C.width+':'+C.height+':'+Math.floor(time*15),skyKey,()=>perspectiveSky());
+ skyKey=cachedLayer(skyLayer,C.width+':'+C.height+':'+Math.floor(time*9),skyKey,()=>perspectiveSky());
  ambientSea(C.width,C.height,lens.horizon,time);
  drawDeckWater();
  terrainKey=cachedLayer(terrainLayer,C.width+':'+C.height+':'+lens.x+':'+lens.y,terrainKey,()=>perspectiveTerrain());
@@ -1482,18 +1487,20 @@ function perspectiveDraw(){
  }}
  items.push({y:player.y,draw:()=>billboard(player.x,player.y,()=>player3(),.84)});
  items.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
+ const lighting=lightPhase();if(lighting.night>.01){ctx.save();clipLand();rect(0,0,C.width,C.height,'rgba(27,44,82,'+(lighting.night*.47)+')');ctx.restore();rect(0,lens.horizon,C.width,C.height-lens.horizon,'rgba(26,43,76,'+(lighting.night*.12)+')')}
+ if(lighting.lamps>.05){const b=buildings.find(b=>b.type==='light'),p=project3(b.x+b.w/2,b.y+b.h/2,138);if(p&&objectVisible(b.x,b.y,138,180))glowPixel(p.x,p.y,Math.max(3,p.k*12),'#ffd499',lighting.lamps)}
  const near=closest();if(near&&!active&&!seated)uprightText(near.action==='sit'?'✦':'!',near.x,near.y,60+surfaceZ(near.x,near.y),19,'#ffe3b1');
  const poet=npcs.find(n=>n.id==='poet');if(!active&&!visited.has('poet')&&objectVisible(poet.x,poet.y,0,100)&&Math.hypot(player.x-poet.x,player.y-poet.y)<410)uprightText('……ぶつぶつ',poet.x,poet.y,80+surfaceZ(poet.x,poet.y),16,'#ffe4bc');
  if(petting){let h=28+Math.sin(time*3)*5;uprightText('♥',petting.x,petting.y,h+surfaceZ(petting.x,petting.y),20,'#f2a8a8');}
  const spot=nearView();if(spot&&!active)uprightText('✦',spot.x,spot.y,12+surfaceZ(spot.x,spot.y),18,'#fff1c7');
  if(route.length){let p=route.at(-1);floorEllipse(p.x,p.y,9,5,'#f7e2baaa',1+surfaceZ(p.x,p.y))}
- rect(0,0,C.width,C.height,'rgba(235,166,144,.055)');if(time>90)rect(0,0,C.width,C.height,'rgba(64,46,86,'+Math.min(.18,(time-90)/1100)+')');
+ 
 }
 
 function draw(){if(scene){drawScene(scene);return;}perspectiveDraw();}
 function nearView(){return viewpoints.find(v=>Math.hypot(player.x-v.x,player.y-v.y)<v.r)||null;}
-function openView(v){if(active||scene)return;scene=v;sceneTime=0;sceneLatch=v.id;route=[];keys={};held={};el('sceneTitle').textContent=v.title;el('scenePanel').classList.add('show');el('viewTrigger').classList.remove('show');el('frame').classList.add('cinematic');if(v.id==='lighthouse'){visited.add('light');finished=true;el('progress').textContent='✦ 出会い '+visited.size}}
-function closeView(){if(!scene)return;scene=null;el('scenePanel').classList.remove('show');el('frame').classList.remove('cinematic');keys={};held={};route=[];follow();}
+function openView(v){if(active||scene)return;scene=v;sceneTime=0;sceneAnimBase=time;waitingForNight=false;el('waitNight').hidden=time>=440;el('waitNight').textContent='夜まで眺める';sceneLatch=v.id;route=[];keys={};held={};el('sceneTitle').textContent=v.title;el('scenePanel').classList.add('show');el('viewTrigger').classList.remove('show');el('frame').classList.add('cinematic');if(v.id==='lighthouse'){visited.add('light');finished=true;el('progress').textContent='✦ 出会い '+visited.size}}
+function closeView(){if(!scene)return;scene=null;waitingForNight=false;el('scenePanel').classList.remove('show');el('frame').classList.remove('cinematic');keys={};held={};route=[];follow();}
 function updateView(){const v=nearView();if(!v){sceneLatch=null;el('viewTrigger').classList.remove('show');return;}if(active){el('viewTrigger').classList.remove('show');return;}el('viewTrigger').textContent=v.id==='plaza'?'夕陽を眺める':'灯台を眺める';el('viewTrigger').classList.add('show');if(sceneLatch!==v.id)openView(v)}
 function nearActors(){
  const out=npcs.slice();
@@ -1521,15 +1528,16 @@ function interact(){if(photoOpen){closePhoto();return}if(scene){closeView();retu
  if(n.action==='pet'){petting={x:n.x,y:n.y};player.step=0;const side=player.x<=n.x?-1:1;const q={x:n.x+side*26,y:n.y+8};if(walkable(q.x,q.y))Object.assign(player,q);player.face=n.x<player.x?'left':'right'}
  el('dialogue').classList.add('show');showLine();if(n.id==='light')finished=true;
 }
+function updateClock(){const mins=17*60+10+Math.floor(Math.min(85,time*85/440));const mode=time>=390?'NIGHT':time>=220?'DUSK':'SUNSET';el('clock').textContent=Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')+' · '+mode;}
 function update(dt){
  if(photoOpen)return;
- if(scene){sceneTime+=dt/1000;return;}
+ if(scene){sceneTime+=dt/1000;time+=dt/1000*(waitingForNight?14:1);if(waitingForNight&&time>=440){waitingForNight=false;el('waitNight').hidden=true}updateClock();return;}
  time+=dt/1000;let speed=dt*.145,dx=(keys.right||held.right?1:0)-(keys.left||held.left?1:0),dy=(keys.down||held.down?1:0)-(keys.up||held.up?1:0);
  if(seated&&(dx||dy||route.length)){const pending=route;stand();route=pending;}
  if(!active&&!seated&&(dx||dy)){route=[];let norm=Math.hypot(dx,dy),p=collide(player.x+dx/norm*speed,player.y+dy/norm*speed);if(Math.hypot(player.x-p.x,player.y-p.y)>.01)player.step+=dt*.009;Object.assign(player,p);player.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}
  else if(!active&&!seated&&route.length){let p=route[0],x=p.x-player.x,y=p.y-player.y,d=Math.hypot(x,y);if(d<=speed){player.x=p.x;player.y=p.y;route.shift()}else{let q=collide(player.x+x/d*speed,player.y+y/d*speed);if(Math.hypot(player.x-q.x,player.y-q.y)<.01)route=[];else{Object.assign(player,q);player.step+=dt*.009;player.face=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up')}}}
  if(!seated)updateView();
- let mins=17*60+10+Math.floor(Math.min(60,time/5));el('clock').textContent=Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')+(mins>=1080?' · DUSK':' · SUNSET');
+ updateClock();
  const n=closest();el('hint').textContent=seated?'海を眺める · はなすで立つ':n?(n.action==='sit'?'ベンチ · 座る':n.action==='pet'?'🐾 '+n.name+' · なでる':'💬 '+n.name+' · はなす'):finished?'✦ 今日の散歩、ありがとう':player.y>2480?'高松駅前広場 · 海へ ↑':player.y>1800?'サンポート · 海へ ↑':player.y>1150?'せとシーパレット · 灯台へ ↑':'玉藻防波堤 · せとしるべ ↑';
 }
 function cell(k){return{x:k%cols*CELL+CELL/2,y:Math.floor(k/cols)*CELL+CELL/2}}
@@ -1541,7 +1549,7 @@ window.addEventListener('keyup',e=>{if(mapping[e.key])keys[mapping[e.key]]=false
 window.addEventListener('blur',()=>{keys={};held={};route=[]});
 for(const b of document.querySelectorAll('[data-dir]')){let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();if(scene)return;route=[];held[d]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[d]=false)}
 C.addEventListener('pointerdown',e=>{if(active||scene||photoOpen)return;if(seated)stand();const r=C.getBoundingClientRect(),p=groundFromScreen((e.clientX-r.left)/r.width*C.width,(e.clientY-r.top)/r.height*C.height);if(p)route=makeRoute(p.x,p.y)});
-el('viewTrigger').addEventListener('click',()=>{const v=nearView();if(v)openView(v)});el('sceneBack').addEventListener('click',closeView);el('next').addEventListener('click',advance);el('talk').addEventListener('click',interact);
+el('viewTrigger').addEventListener('click',()=>{const v=nearView();if(v)openView(v)});el('sceneBack').addEventListener('click',closeView);el('waitNight').addEventListener('click',()=>{waitingForNight=!waitingForNight;el('waitNight').textContent=waitingForNight?'普通の速さに戻す':'夜まで眺める'});el('next').addEventListener('click',advance);el('talk').addEventListener('click',interact);
 function takePhoto(){
  if(photoOpen||active)return;draw();const c=document.createElement('canvas'),scale=Math.max(1,Math.ceil(960/C.width)),margin=20; c.width=C.width*scale+margin*2;c.height=C.height*scale+margin*2+65;const g=c.getContext('2d');
  g.fillStyle='#f4e6d3';g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;g.drawImage(C,margin,margin,C.width*scale,C.height*scale);
@@ -1551,7 +1559,28 @@ function takePhoto(){
 function closePhoto(){photoOpen=false;el('photoModal').classList.remove('show');keys={};held={}}
 el('photo').addEventListener('click',takePhoto);el('photoBack').addEventListener('click',closePhoto);
 el('reset').addEventListener('click',()=>{Object.assign(player,spawn,{face:'up',step:0});time=0;route=[];keys={};held={};active=null;petting=null;seated=null;talkCounts.clear();finished=false;closePhoto();closeView();sceneLatch=null;el('viewTrigger').classList.remove('show');visited.clear();el('dialogue').classList.remove('show');el('progress').textContent='✦ 出会い 0';follow()});
-el('sound').addEventListener('click',()=>{sound=!sound;el('sound').textContent=sound?'♪ 音 ON':'♪ 音 OFF';if(sound){try{audio=new(window.AudioContext||window.webkitAudioContext)();let osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=174.61;gain.gain.value=.008;osc.connect(gain);gain.connect(audio.destination);osc.start()}catch(e){sound=false;el('sound').textContent='♪ 音 OFF'}}else if(audio){audio.close();audio=null}});
+// Original procedural ambience and sparse, freely composed music. No external audio assets.
+function audioNote(midi,at,duration,volume){
+ if(!audio||!musicGain)return;const o=audio.createOscillator(),g=audio.createGain(),o2=audio.createOscillator(),g2=audio.createGain(),f=440*Math.pow(2,(midi-69)/12);
+ o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;
+ g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(volume,at+.085);g.gain.exponentialRampToValueAtTime(.0001,at+duration);
+ g2.gain.value=.16;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(musicGain);o.start(at);o2.start(at);o.stop(at+duration+.02);o2.stop(at+duration+.02)
+}
+const melody=[[64,1.8],[67,1.5],[71,2.8],[null,1.2],[69,1.6],[64,1.6],[62,3],[null,1.4],[65,1.7],[69,1.9],[72,2.7],[null,1.2],[71,1.6],[67,1.8],[64,3.2],[null,2.4]];
+function scheduleMusic(){if(!audio||!music||audio.state==='suspended')return;const now=audio.currentTime;if(nextNote<now)nextNote=now+.12;while(nextNote<now+.35){const [n,d]=melody[noteIndex%melody.length];if(n!==null){audioNote(n,nextNote,Math.min(3.5,d+1.1),.08);if(noteIndex%4===0)audioNote([48,53,57,55][Math.floor(noteIndex/4)%4],nextNote,4,.035)}nextNote+=d;noteIndex++}}
+function setupAudio(){
+ if(audio){if(audio.state==='suspended')audio.resume().catch(()=>{});return;}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio unavailable');audio=new AC();
+ const master=audio.createGain();master.gain.value=.58;master.connect(audio.destination);seaGain=audio.createGain();seaGain.gain.value=0;seaGain.connect(master);musicGain=audio.createGain();musicGain.gain.value=0;musicGain.connect(master);
+ // Two filtered, gently modulated, seamless noise beds suggest surf and breeze.
+ const sr=audio.sampleRate,buf=audio.createBuffer(1,sr*5,sr),data=buf.getChannelData(0);let brown=0;for(let i=0;i<data.length;i++){brown=(brown+.035*(Math.random()*2-1))*.94;data[i]=brown*4.5+(Math.random()*2-1)*.06}
+ const src=audio.createBufferSource();src.buffer=buf;src.loop=true;const low=audio.createBiquadFilter();low.type='lowpass';low.frequency.value=650;low.Q.value=.3;src.connect(low);const wave=audio.createGain();wave.gain.value=.52;low.connect(wave);wave.connect(seaGain);src.start();
+ const mod=audio.createOscillator(),depth=audio.createGain();mod.frequency.value=.17;depth.gain.value=.25;mod.connect(depth);depth.connect(wave.gain);mod.start();
+ const wind=audio.createBufferSource();wind.buffer=buf;wind.loop=true;const band=audio.createBiquadFilter();band.type='bandpass';band.frequency.value=950;band.Q.value=.55;const wg=audio.createGain();wg.gain.value=.28;wind.connect(band);band.connect(wg);wg.connect(seaGain);wind.start(.0,1.4);
+ if(audio.state==='suspended')audio.resume().catch(()=>{});nextNote=audio.currentTime+.2;audioTimer=setInterval(scheduleMusic,200);
+}
+function syncAudio(){if(audio){const now=audio.currentTime;seaGain.gain.cancelScheduledValues(now);seaGain.gain.setTargetAtTime(sound ? .42 : 0,now,.18);musicGain.gain.cancelScheduledValues(now);musicGain.gain.setTargetAtTime(music ? .40 : 0,now,.18);if(music)scheduleMusic()}el('sound').textContent=sound?'波音 ON':'波音 OFF';el('music').textContent=music?'BGM ON':'BGM OFF';if(el('sound').setAttribute){el('sound').setAttribute('aria-pressed',String(sound));el('music').setAttribute('aria-pressed',String(music))}}
+function toggleAudio(which){try{if(which==='sea')sound=!sound;else music=!music;if(sound||music)setupAudio();if(music&&audio)nextNote=Math.max(nextNote,audio.currentTime+.08);syncAudio();}catch(e){sound=false;music=false;syncAudio()}}
+el('sound').addEventListener('click',()=>toggleAudio('sea'));el('music').addEventListener('click',()=>toggleAudio('music'));
 // Decrease internal pixel resolution only on sustained poor rendering cadence.
  // The displayed aspect ratio, camera framing, positions and controls are unchanged.
  let sampleFrames=0,sampleTime=0,sampleRender=0;
